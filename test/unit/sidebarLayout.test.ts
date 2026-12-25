@@ -129,12 +129,13 @@ describe('布局结构（#53）', () => {
     expect(actions!.children[2]!.classList.contains('vsidian-outlinks-toggle')).toBe(true)
     const panel = sidebar.querySelector<HTMLElement>('.vsidian-sidebar-panel')
     expect(panel, '侧栏应有 vsidian-sidebar-panel 面板容器').toBeTruthy()
-    // #54 起：面板区域内为大纲面板容器；#197 起并挂反链面板容器；出链
-    // 面板批次起再挂出链面板容器（互斥显隐）
-    expect(panel!.children.length).toBe(3)
-    expect(panel!.firstElementChild!.classList.contains('vsidian-outline-panel')).toBe(true)
-    expect(panel!.children[1]!.classList.contains('vsidian-backlink-panel')).toBe(true)
-    expect(panel!.children[2]!.classList.contains('vsidian-outlink-panel')).toBe(true)
+    // 大纲默认挂左侧栏页签（editor.outlineSide=left）：右侧面板区只挂
+    // 反链/出链面板容器（互斥显隐），大纲面板在左侧栏大纲页容器内
+    expect(panel!.children.length).toBe(2)
+    expect(panel!.children[0]!.classList.contains('vsidian-backlink-panel')).toBe(true)
+    expect(panel!.children[1]!.classList.contains('vsidian-outlink-panel')).toBe(true)
+    const outlinePage = parent.querySelector<HTMLElement>('.vsidian-file-sidebar .vsidian-outline-page')
+    expect(outlinePage?.querySelector('.vsidian-outline-panel')).toBeTruthy()
   })
 
   it('侧栏 DOM 不随模式显隐（布局为两模式共用，显隐只由侧栏状态控制）', () => {

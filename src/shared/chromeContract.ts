@@ -68,15 +68,15 @@ export const CHROME_CONTRACT_PROBES: readonly ChromeContractProbe[] = [
   // live-code-card-linenumber 无 reading 探针：阅读侧 2026-10 起不发射卡内行号
   { id: 'tok-tokens-reading', selector: '#app .vsidian-view-reading .vsidian-reading-code-card .tok-keyword', expected: 'rgb(219, 0, 1)' },
   // ---- 大纲面板（侧栏；DOM 常驻，显隐由 CSS 类控制，探针不受影响） ----
-  { id: 'outline-item', selector: '#app .vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-1', expected: 'rgb(220, 0, 1)' },
-  { id: 'outline-guide', selector: '#app .vsidian-sidebar .vsidian-outline-item .vsidian-outline-guide', expected: 'rgb(229, 0, 1)' },
-  { id: 'outline-inline-marks', selector: '#app .vsidian-sidebar .vsidian-outline-strong', expected: 'rgb(221, 0, 1)' },
-  { id: 'outline-slider', selector: '#app .vsidian-sidebar .vsidian-outline-slider', expected: 'rgb(222, 0, 1)' },
-  { id: 'outline-slider-dot', selector: '#app .vsidian-sidebar .vsidian-outline-slider-dot', expected: 'rgb(223, 0, 1)' },
-  { id: 'outline-chevron', selector: '#app .vsidian-sidebar .vsidian-outline-chevron', expected: 'rgb(224, 0, 1)' },
-  { id: 'outline-toolbar', selector: '#app .vsidian-sidebar .vsidian-outline-toolbar', expected: 'rgb(225, 0, 1)' },
-  { id: 'outline-toolbar-buttons', selector: '#app .vsidian-sidebar .vsidian-outline-toolbar .vsidian-outline-reset', expected: 'rgb(226, 0, 1)' },
-  { id: 'outline-search', selector: '#app .vsidian-sidebar .vsidian-outline-toolbar .vsidian-outline-search', expected: 'rgb(227, 0, 1)' },
+  { id: 'outline-item', selector: '#app .vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-1', expected: 'rgb(220, 0, 1)' },
+  { id: 'outline-guide', selector: '#app .vsidian-outline-host .vsidian-outline-item .vsidian-outline-guide', expected: 'rgb(229, 0, 1)' },
+  { id: 'outline-inline-marks', selector: '#app .vsidian-outline-host .vsidian-outline-strong', expected: 'rgb(221, 0, 1)' },
+  { id: 'outline-slider', selector: '#app .vsidian-outline-host .vsidian-outline-slider', expected: 'rgb(222, 0, 1)' },
+  { id: 'outline-slider-dot', selector: '#app .vsidian-outline-host .vsidian-outline-slider-dot', expected: 'rgb(223, 0, 1)' },
+  { id: 'outline-chevron', selector: '#app .vsidian-outline-host .vsidian-outline-chevron', expected: 'rgb(224, 0, 1)' },
+  { id: 'outline-toolbar', selector: '#app .vsidian-outline-host .vsidian-outline-toolbar', expected: 'rgb(225, 0, 1)' },
+  { id: 'outline-toolbar-buttons', selector: '#app .vsidian-outline-host .vsidian-outline-toolbar .vsidian-outline-reset', expected: 'rgb(226, 0, 1)' },
+  { id: 'outline-search', selector: '#app .vsidian-outline-host .vsidian-outline-toolbar .vsidian-outline-search', expected: 'rgb(227, 0, 1)' },
   // ---- 编辑器顶栏（#4；#38 起模式切换迁宿主标题栏，顶栏为自有按钮组；
   // #141 起第四按钮双态视图切换——body 模式类为模式态类，不伪造静态探针；
   // #208 起第五按钮刷新嵌入资源，接管右端组推右规则） ----

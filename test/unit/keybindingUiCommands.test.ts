@@ -15,16 +15,26 @@ import { headingFoldField } from '../../src/webview/headingFold'
 import { WebviewSyncController } from '../../src/webview/syncController'
 
 describe('可绑定的大纲/侧栏操作', () => {
-  it('命令入口与可见按钮共享状态，搜索会打开大纲并聚焦输入', () => {
+  it('命令入口与可见按钮共享状态，搜索会打开左侧栏大纲页并聚焦输入', () => {
     const root = document.createElement('div')
     document.body.append(root)
-    const controller = new WebviewSyncController({ postMessage() {}, getState() { return undefined }, setState() {} })
+    const sent: unknown[] = []
+    const controller = new WebviewSyncController({
+      postMessage: (m) => sent.push(m), getState() { return undefined }, setState() {},
+    })
     controller.mount(root)
     controller.handleHostMessage({ kind: 'init', sessionId: 'ui-keys',
       docUri: 'file:///outline.md', version: 1, text: '# 标题\n\n## 子标题\n' })
     controller.handleHostMessage({ kind: 'ui.command', op: 'outlineSearch' })
-    expect(root.querySelector('.vsidian-body')?.classList.contains('vsidian-sidebar-open')).toBe(true)
-    expect(root.querySelector('.vsidian-sidebar')?.classList.contains('vsidian-outline-active')).toBe(true)
+    // 默认（editor.outlineSide=left）命令经宿主切到左侧栏大纲页签
+    expect(sent).toContainEqual({ kind: 'workspaceFiles.scm', action: 'outline' })
+    // 宿主回发快照后：左侧栏展开并切到大纲页，搜索框获得焦点
+    controller.handleHostMessage({ kind: 'workspaceFiles.snapshot', open: true, loading: false,
+      canCreate: false, entries: [], tabs: [], page: 'outline' })
+    const files = root.querySelector('.vsidian-file-sidebar')!
+    expect(root.querySelector('.vsidian-body')?.classList.contains('vsidian-file-sidebar-open')).toBe(true)
+    expect(files.classList.contains('vsidian-show-outline')).toBe(true)
+    expect(files.classList.contains('vsidian-outline-active')).toBe(true)
     expect(document.activeElement).toBe(root.querySelector('.vsidian-outline-search'))
     controller.handleHostMessage({ kind: 'ui.command', op: 'outlineCollapseAll' })
     controller.handleHostMessage({ kind: 'ui.command', op: 'outlineExpandAll' })

@@ -34,7 +34,7 @@ describe('高亮渲染 CSS 契约（#105）', () => {
   })
 
   it('大纲条目透传：底色与正文同源变量', () => {
-    expect(cssRule(css, '.vsidian-sidebar .vsidian-outline-item .vsidian-outline-highlight'))
+    expect(cssRule(css, '.vsidian-outline-host .vsidian-outline-item .vsidian-outline-highlight'))
       .toMatch(/background-color:\s*var\(--vsidian-highlight-background\)/u)
   })
 

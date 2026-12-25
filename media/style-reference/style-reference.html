@@ -1786,7 +1786,7 @@ ul.legend { padding-left: 18px; font-size: 13px; }
 
       <p class="obsidian">Obsidian 对应：无（Obsidian 大纲为应用级 DOM）</p>
 
-      <p class="dom">DOM 关系：右侧栏大纲面板条目容器。</p>
+      <p class="dom">DOM 关系：大纲宿主容器（默认左侧栏「大纲」页签，可设为右侧栏面板）内的大纲条目容器。</p>
       <pre><code>.vsidian-outline-level-1 {
   color: var(--vsidian-heading-color-1);
 }</code></pre>
@@ -1837,12 +1837,12 @@ ul.legend { padding-left: 18px; font-size: 13px; }
     </article>
     <article class="entry" id="outline-slider">
       <h3><code>.vsidian-outline-slider（+ ::before）</code><span class="eid">outline-slider</span></h3>
-      <p class="purpose">折叠滑块行（显隐唯一开关是侧栏容器的 outline-active 类；::before 画贯穿横线；role=group 六按钮组键盘可达）。</p>
+      <p class="purpose">折叠滑块行（显隐唯一开关是大纲宿主容器的 outline-active 类；::before 画贯穿横线；role=group 六按钮组键盘可达）。</p>
       <p class="views"><span class="badge badge-none">非编辑视图</span> <span class="support support-none">none</span></p>
 
       <p class="obsidian">Obsidian 对应：无</p>
 
-      <p class="dom">DOM 关系：侧栏顶栏与条目列表之间。</p>
+      <p class="dom">DOM 关系：大纲宿主容器内：右侧栏时在顶栏与面板区之间；左侧栏时在工具条下方、条目列表上方。</p>
       <pre><code>.vsidian-outline-slider::before {
   background: #888;
 }</code></pre>
@@ -1912,7 +1912,7 @@ ul.legend { padding-left: 18px; font-size: 13px; }
 
       <p class="obsidian">Obsidian 对应：无（Quiet Outline 的 function-bar 为插件私有 DOM）</p>
 
-      <p class="dom">DOM 关系：侧栏顶栏与滑块行之间。</p>
+      <p class="dom">DOM 关系：大纲宿主容器内：右侧栏时在顶栏与滑块行之间；左侧栏时在大纲页顶部。</p>
       <pre><code>.vsidian-outline-toolbar {
   gap: 4px;
 }</code></pre>
@@ -1977,12 +1977,12 @@ ul.legend { padding-left: 18px; font-size: 13px; }
     </article>
     <article class="entry" id="outline-menu">
       <h3><code>.vsidian-outline-menu（+ -item / -host / -submenu / -danger / -cue）</code><span class="eid">outline-menu</span></h3>
-      <p class="purpose">右键菜单浮层（挂侧栏内 absolute；菜单项为 button 键盘可达；子菜单显隐唯一开关是父项宿主的 :hover/:focus-within；danger 红字标删除；颜色跟随 --vscode-menu-* 变量族）。#183 迁移到统一菜单内核装配（描述符化，类名不变）；公用态类 vsidian-menu-open（父项点击展开兜底）与 vsidian-menu-flip（子菜单装配期左翻——大纲面板右置时不再溢出屏幕）叠加在既有子菜单类上。</p>
+      <p class="purpose">右键菜单浮层（挂大纲宿主容器内 absolute；菜单项为 button 键盘可达；子菜单显隐唯一开关是父项宿主的 :hover/:focus-within；danger 红字标删除；颜色跟随 --vscode-menu-* 变量族）。#183 迁移到统一菜单内核装配（描述符化，类名不变）；公用态类 vsidian-menu-open（父项点击展开兜底）与 vsidian-menu-flip（子菜单装配期左翻——大纲面板右置时不再溢出屏幕）叠加在既有子菜单类上。</p>
       <p class="views"><span class="badge badge-none">非编辑视图</span> <span class="support support-none">none</span></p>
 <p class="states">状态：右键唤出。</p>
       <p class="obsidian">Obsidian 对应：无（VSCode 原生上下文菜单为宿主级）</p>
 
-      <p class="dom">DOM 关系：侧栏内浮层。</p>
+      <p class="dom">DOM 关系：大纲宿主容器内浮层。</p>
       <pre><code>.vsidian-outline-menu-danger {
   color: var(--vscode-errorForeground);
 }</code></pre>

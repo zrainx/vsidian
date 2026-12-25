@@ -6,7 +6,7 @@
 // 设计依据：探索笔记 02 §5（协议设计建议）、§6（陷阱清单）。
 
 import type { SettingsPayload } from './settings'
-import { isCommitPreviewReply, isScmRequest, isScmSnapshot, type CommitPreviewReply, type ScmSnapshot, type ScmRequest } from './sourceControl'
+import { isCommitPreviewReply, isScmPage, isScmRequest, isScmSnapshot, type CommitPreviewReply, type ScmPage, type ScmSnapshot, type ScmRequest } from './sourceControl'
 import type { ImageAccess } from './imageRefresh'
 import { isPermissionExpansion, isPermissionRow, isPermissionSelection, type PermissionExpansion, type PermissionRow, type PermissionSelection } from './permissions'
 import type { GitGutterLayer, GitGutterResult } from './gitGutterDiff'
@@ -173,6 +173,8 @@ export interface WorkspaceFileEntry extends WorkspaceFileTab {
 export interface WorkspaceFilesSnapshot {
   kind: 'workspaceFiles.snapshot'
   scm?: ScmSnapshot
+  /** 左侧栏当前页签（含大纲页签；git 页签时 scm.active 为 true）。 */
+  page?: ScmPage
   folded?: { opened: boolean; workspace: boolean }
   open: boolean
   loading: boolean
@@ -3297,6 +3299,8 @@ export interface PaintProbe {
     /** 当前图表仓库已结束写入和暂存检查，实际可命中的远程操作。 */
     scmRemoteReady?: 'publish' | 'sync'
     scmPinned?: boolean; scmFiltered?: boolean; scmConflict?: boolean
+    /** 左侧栏「大纲」页签是否选中 / 真实绘制（大纲挂左侧时）。 */
+    outlineTabSelected?: boolean; outlineTabPainted?: boolean
   }
   /** Live 文末：真实行盒、文字命中与下方留白（按需视口探针）。 */
   liveEnd?: { lineTopPx: number; endGapPx: number; textPainted: boolean; blankBelow: boolean }
@@ -4025,6 +4029,8 @@ export interface OutlineSpanInfo {
 export interface OutlineProbe {
   /** 大纲面板 active 态（状态机实值；侧栏收起时面板同样不可见） */
   active: boolean
+  /** 大纲挂载位置（设置 editor.outlineSide 生效值） */
+  side?: 'left' | 'right'
   /** 大纲按钮中心点 elementFromPoint 命中自身（侧栏展开 + 按钮真实绘制） */
   togglePainted: boolean
   /** 大纲面板容器中心点命中面板内（面板内容真实绘制，非 display:none） */
@@ -6141,7 +6147,7 @@ export function isHostToWebview(v: unknown): v is HostToWebview {
       return isCommitPreviewReply(v)
     case 'workspaceFiles.snapshot':
       return typeof v.open === 'boolean' && typeof v.loading === 'boolean' && typeof v.canCreate === 'boolean' &&
-        (v.scm === undefined || isScmSnapshot(v.scm)) &&
+        (v.scm === undefined || isScmSnapshot(v.scm)) && (v.page === undefined || isScmPage(v.page)) &&
         (v.folded === undefined || (isObject(v.folded) && typeof v.folded.opened === 'boolean' && typeof v.folded.workspace === 'boolean')) &&
         (v.revealCurrent === undefined || typeof v.revealCurrent === 'boolean') &&
         Array.isArray(v.tabs) && v.tabs.every(isWorkspaceFileTab) && Array.isArray(v.entries) &&

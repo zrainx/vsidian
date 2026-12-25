@@ -81,6 +81,7 @@ import { applyTypography, paintEditorTheme, readEditorThemeFromDocument, resolve
 import { isHttpLinkHref } from '../shared/webLink'
 import type { HostToWebview, PasteStage, PdfExportEntryMode } from '../shared/protocol'
 import type { TableEditOp } from '../shared/protocol'
+import type { ScmPage } from '../shared/sourceControl'
 import type { AddonRefEmbedCardInput } from './addonRefViews'
 import type { AddonMarkdownPreviewProvider } from '../shared/addonRefViews'
 import { chainAt } from '../shared/markdownDoc'
@@ -153,6 +154,9 @@ import {
   HOVER_LIVE_DIRECT_KEY,
   HOVER_OUTLINE_PREVIEW_KEY,
   HOVER_EXTERNAL_ENABLED_KEY,
+  OUTLINE_SIDE_KEY,
+  OUTLINE_SIDE_DEFAULT,
+  type OutlineSide,
   READING_BREAKS_DEFAULT,
   READING_BREAKS_KEY,
   READING_TABLE_LAYOUT_DEFAULT,
@@ -903,6 +907,13 @@ export class WebviewSyncController {
     startWidth: number
     moved: boolean
   } | null = null
+  /** 右侧栏面板宿主（原持有大纲/反链/出链三面板；大纲移到左侧栏后只留反链/出链） */
+  private sidebarPanelHostEl: HTMLElement | undefined
+  /** 左侧栏最近快照的开合与页签（大纲挂左侧时的可见性判据） */
+  private workspaceFilesOpen = false
+  private workspaceFilesPage: ScmPage = 'files'
+  /** 左侧模式搜大纲：等待宿主切到大纲页后聚焦搜索框 */
+  private outlineSearchFocusPending = false
 
   // ---- 反链面板状态（#197；形态改版批次扩出视图态）----
   /** 反链面板 active：纯视图状态（零写回、零出站，bridge state 持久化）；
@@ -1817,6 +1828,8 @@ export class WebviewSyncController {
     this.applySidebarDom()
     // 大纲面板初始态（持久化恢复）落到侧栏容器类与按钮 aria-expanded
     this.applyOutlineDom()
+    // 大纲默认挂到左侧栏「大纲」页签（设置 editor.outlineSide 到达后再按值落位）
+    this.applyOutlineSideDom()
     this.applyQuickActionsDom()
     // document 捕获先于 VS Code webview 预加载脚本的 window 冒泡转发。
     this.docKeydown = (e: KeyboardEvent) => {
@@ -3106,6 +3119,8 @@ export class WebviewSyncController {
         // 引擎）仍在下方处理
         const previousCodeCard = this.live?.codeCardConfigSnapshot
         this.settings = message.values
+        // 大纲位置热切换（editor.outlineSide）：搬移大纲 DOM 与左侧栏页签
+        this.applyOutlineSideDom()
         // 链接前置图标设置热生效（Live 经 liveInstance 的 Compartment 重建
         // 装饰；Reading/已挂载图标由运行时即时显隐/回退/按需重取；关闭态
         // 清空 webview 在途映射，宿主侧同时中止并清缓存）
@@ -3715,10 +3730,19 @@ export class WebviewSyncController {
         }
         if (!message.open && files?.element.contains(document.activeElement)) button?.focus()
         this.bodyEl?.classList.toggle('vsidian-file-sidebar-open', message.open)
+        const page = message.page ?? (message.scm?.active ? 'git' : 'files')
+        const wasVisible = this.outlineVisible()
+        this.workspaceFilesOpen = message.open
+        this.workspaceFilesPage = page
         files?.apply(message)
         if (button) {
           button.setAttribute('aria-expanded', String(message.open))
           refreshElementLocale(button)
+        }
+        if (this.outlineSide() === 'left') {
+          const visible = this.outlineVisible()
+          if (visible !== wasVisible) this.syncOutlineActivity()
+          else if (visible) this.flushOutlineSearchFocus()
         }
         break
       }
@@ -3800,10 +3824,24 @@ export class WebviewSyncController {
           case 'showFiles': this.bridge.postMessage({ kind: 'workspaceFiles.scm', action: 'files' }); break
           case 'sourceControl': this.bridge.postMessage({ kind: 'workspaceFiles.scm', action: 'git' }); break
           case 'outlineToggle':
+            if (this.outlineSide() === 'left') {
+              this.toggleLeftOutline()
+              break
+            }
             if (!this.sidebarOpen && !this.outlineActive) this.toggleSidebar()
             this.toggleOutline()
             break
           case 'outlineSearch':
+            if (this.outlineSide() === 'left') {
+              if (this.leftOutlineVisible()) {
+                this.outlineToolbar?.search.focus()
+              } else {
+                // 宿主切页后由快照回来时聚焦搜索框（面板此时尚未显示）
+                this.outlineSearchFocusPending = true
+                this.showLeftOutline()
+              }
+              break
+            }
             if (!this.sidebarOpen) this.toggleSidebar()
             if (!this.outlineActive) this.toggleOutline()
             this.outlineToolbar?.search.focus()
@@ -5727,7 +5765,7 @@ export class WebviewSyncController {
       mermaidContainerColor: readDocColor(inLive
         ? '#app .vsidian-view-live .vsidian-mermaid'
         : '#app .vsidian-view-reading .vsidian-reading-mermaid .vsidian-mermaid'),
-      outlineLevel1Color: readDocColor('#app .vsidian-sidebar .vsidian-outline-level-1'),
+      outlineLevel1Color: readDocColor('#app .vsidian-outline-host .vsidian-outline-level-1'),
     }
     // #133 图表弹窗样式观测：浮层在场时的 toolbar/stage computed color；
     // 浮层不在场为 null（弹窗 DOM 只在打开期间存在——在场性本身即观测点）
@@ -6730,7 +6768,7 @@ export class WebviewSyncController {
    *  由侧栏容器的 outline-active 类经 CSS 控制 */
   private buildSidebar(): HTMLElement {
     const sidebar = document.createElement('div')
-    sidebar.className = 'vsidian-sidebar'
+    sidebar.className = 'vsidian-sidebar vsidian-outline-host'
     sidebar.id = 'vsidian-sidebar'
     // 就地登记：函数末尾的恢复收敛经 applyBacklinksDom/applyOutlinksDom 落
     // 容器类，彼时调用点（mount 的 this.sidebarEl = this.buildSidebar()）尚未
@@ -6963,6 +7001,7 @@ export class WebviewSyncController {
     this.outlineToolbar = toolbar
     const panelHost = document.createElement('div')
     panelHost.className = 'vsidian-sidebar-panel'
+    this.sidebarPanelHostEl = panelHost
     panelHost.appendChild(panel)
     panelHost.appendChild(this.backlinksPanelEl!)
     panelHost.appendChild(this.outlinksPanelEl!)
@@ -7083,10 +7122,11 @@ export class WebviewSyncController {
     // #197 初始互斥态：持久化恢复可能多个面板都 active（旧状态组合），以
     // 大纲 > 反链 > 出链优先收敛（出链面板的快照到达前显示 loading 占位，
     // 切换即可见）
-    if (this.backlinksActive && this.outlineActive) {
+    const outlineRight = this.outlineSide() === 'right'
+    if (outlineRight && this.backlinksActive && this.outlineActive) {
       this.backlinksActive = false
     }
-    if (this.outlinksActive && (this.outlineActive || this.backlinksActive)) {
+    if (this.outlinksActive && ((outlineRight && this.outlineActive) || this.backlinksActive)) {
       this.outlinksActive = false
     }
     this.applyBacklinksDom()
@@ -7099,16 +7139,18 @@ export class WebviewSyncController {
     this.sidebarOpen = !this.sidebarOpen
     this.applySidebarDom()
     // 展开即见大纲：面板从不可见到可见，数据可能滞后（收起期间无刷新调度）
-    if (this.sidebarOpen && this.outlineActive) {
+    if (this.outlineSide() === 'right' && this.sidebarOpen && this.outlineActive) {
       this.outlineEnsureFresh()
     } else if (!this.sidebarOpen) {
-      this.cancelOutlineRefresh()
-      this.cancelOutlineHighlightUpdate()
-      // #69：侧栏收起时浮层（菜单）与重命名编辑态随之退出
-      this.closeOutlineMenu()
-      this.cancelOutlineRename()
-      // #70：拖拽会话随之退出（面板不可见，落点失去意义）
-      this.cancelOutlineDrag()
+      if (this.outlineSide() === 'right') {
+        this.cancelOutlineRefresh()
+        this.cancelOutlineHighlightUpdate()
+        // #69：侧栏收起时浮层（菜单）与重命名编辑态随之退出
+        this.closeOutlineMenu()
+        this.cancelOutlineRename()
+        // #70：拖拽会话随之退出（面板不可见，落点失去意义）
+        this.cancelOutlineDrag()
+      }
       // 拖宽会话随之退出（侧栏不可见，宽度变化失去意义——回滚拖前宽度）
       this.endSidebarResize(true)
     }
@@ -7240,7 +7282,7 @@ export class WebviewSyncController {
   private toggleBacklinks(): void {
     this.backlinksActive = !this.backlinksActive
     if (this.backlinksActive) {
-      if (this.outlineActive) {
+      if (this.outlineSide() === 'right' && this.outlineActive) {
         this.outlineActive = false
         this.applyOutlineDom()
       }
@@ -8048,7 +8090,7 @@ export class WebviewSyncController {
   private toggleOutlinks(): void {
     this.outlinksActive = !this.outlinksActive
     if (this.outlinksActive) {
-      if (this.outlineActive) {
+      if (this.outlineSide() === 'right' && this.outlineActive) {
         this.outlineActive = false
         this.applyOutlineDom()
       }
@@ -8110,8 +8152,22 @@ export class WebviewSyncController {
     })
   }
 
+  /** 大纲位置设置（缺键/非法值回默认左侧）。 */
+  private outlineSide(): OutlineSide {
+    return this.settings?.[OUTLINE_SIDE_KEY] === 'right' ? 'right' : OUTLINE_SIDE_DEFAULT
+  }
+
+  /** 左侧模式下大纲页是否处于可见状态（左侧栏展开 + 当前页签为大纲）。 */
+  private leftOutlineVisible(): boolean {
+    return this.workspaceFilesOpen && this.workspaceFilesPage === 'outline'
+  }
+
   /** 大纲按钮点击：active 翻转后落 DOM；再激活时校准数据（隐藏期间无调度） */
   private toggleOutline(): void {
+    if (this.outlineSide() === 'left') {
+      this.toggleLeftOutline()
+      return
+    }
     this.outlineActive = !this.outlineActive
     // #197 与反链面板互斥；出链面板批次扩为三面板互斥（开大纲收其余）
     if (this.outlineActive) {
@@ -8138,11 +8194,89 @@ export class WebviewSyncController {
     }
   }
 
+  /** 左侧模式「显示或隐藏大纲」：可见时切回文件页，否则切到左侧栏大纲页签
+   *  （宿主在页签请求时保证左侧栏展开）。 */
+  private toggleLeftOutline(): void {
+    if (this.leftOutlineVisible()) {
+      this.bridge.postMessage({ kind: 'workspaceFiles.scm', action: 'files' })
+    } else {
+      this.showLeftOutline()
+    }
+  }
+
+  private showLeftOutline(): void {
+    this.bridge.postMessage({ kind: 'workspaceFiles.scm', action: 'outline' })
+  }
+
+  private flushOutlineSearchFocus(): void {
+    if (!this.outlineSearchFocusPending || !this.outlineVisible()) return
+    this.outlineSearchFocusPending = false
+    this.outlineToolbar?.search.focus()
+  }
+
+  /** 大纲位置落 DOM（构建后与设置到达时调用；幂等）：左侧模式把大纲工具条/
+   *  滑块/面板移入左侧栏大纲页容器并隐藏右侧栏大纲按钮；右侧模式移回原位。 */
+  private applyOutlineSideDom(): void {
+    const sidebar = this.sidebarEl
+    const panelHost = this.sidebarPanelHostEl
+    const toolbarRow = this.outlineToolbar?.row
+    const sliderRow = this.outlineSlider?.row
+    const panel = this.outlinePanelEl
+    if (!sidebar || !panelHost || !toolbarRow || !sliderRow || !panel) return
+    const view = this.workspaceFilesView
+    if (this.outlineSide() === 'left') {
+      if (view) {
+        view.setOutlineTabVisible(true)
+        const page = view.outlinePage
+        if (toolbarRow.parentElement !== page) page.appendChild(toolbarRow)
+        if (sliderRow.parentElement !== page) page.appendChild(sliderRow)
+        if (panel.parentElement !== page) page.appendChild(panel)
+      }
+      sidebar.classList.add('vsidian-outline-external')
+    } else {
+      view?.setOutlineTabVisible(false)
+      if (toolbarRow.parentElement !== sidebar) sidebar.insertBefore(toolbarRow, panelHost)
+      if (sliderRow.parentElement !== sidebar) sidebar.insertBefore(sliderRow, panelHost)
+      if (panel.parentElement !== panelHost) panelHost.insertBefore(panel, panelHost.firstChild)
+      sidebar.classList.remove('vsidian-outline-external')
+      // 右侧模式三面板互斥：大纲开着时收反链/出链
+      if (this.outlineActive) {
+        if (this.backlinksActive) {
+          this.backlinksActive = false
+          this.applyBacklinksDom()
+        }
+        if (this.outlinksActive) {
+          this.outlinksActive = false
+          this.applyOutlinksDom()
+        }
+      }
+    }
+    this.applyOutlineDom()
+    this.syncOutlineActivity()
+  }
+
+  /** 位置/可见性切换后收敛：可见即校准数据并处理待定搜索聚焦；不可见则
+   *  撤销每次面板状态切换都要退出的浮层/拖拽/编辑态与刷新调度。 */
+  private syncOutlineActivity(): void {
+    if (this.outlineVisible()) {
+      this.outlineEnsureFresh()
+      this.flushOutlineSearchFocus()
+    } else {
+      this.cancelOutlineRefresh()
+      this.cancelOutlineHighlightUpdate()
+      this.closeOutlineMenu()
+      this.cancelOutlineRename()
+      this.cancelOutlineDrag()
+    }
+  }
+
   /** 大纲状态落 DOM：侧栏容器的 outline-active 类是面板显隐唯一开关
-   *  （CSS 控制；与 #53 的 sidebar-open 类同模式），按钮 aria-expanded 同步 */
+   *  （CSS 控制；与 #53 的 sidebar-open 类同模式），按钮 aria-expanded 同步。
+   *  大纲挂到左侧栏时右侧容器的 outline-active 不再生效（左侧栏页签类由
+   *  WorkspaceFilesView 落 DOM）。 */
   private applyOutlineDom(): void {
     if (this.sidebarEl) {
-      this.sidebarEl.classList.toggle('vsidian-outline-active', this.outlineActive)
+      this.sidebarEl.classList.toggle('vsidian-outline-active', this.outlineSide() === 'right' && this.outlineActive)
     }
     this.outlineToggleBtn?.setAttribute('aria-expanded', String(this.outlineActive))
     this.persistState()
@@ -8151,6 +8285,9 @@ export class WebviewSyncController {
   /** 大纲面板当前是否用户可见（可见才值得去抖重算；不可见时数据由
    *  view.state 回报前的即时校准兜底） */
   private outlineVisible(): boolean {
+    if (this.outlineSide() === 'left') {
+      return this.leftOutlineVisible()
+    }
     return this.sidebarOpen && this.outlineActive
   }
 
@@ -8377,7 +8514,8 @@ export class WebviewSyncController {
   /** 打开菜单（先关旧菜单与重命名态）。定位：挂载后量尺寸，侧栏坐标系
    *  内 clamp + 点击点落在目标条目内时让位到条目下方（不遮挡目标） */
   private openOutlineMenu(index: number, clientX: number, clientY: number): void {
-    const sidebar = this.sidebarEl
+    // 菜单挂大纲当前所在的宿主（右侧栏，或左侧栏大纲页容器）并以其为定位边界
+    const sidebar = this.outlineSide() === 'left' ? this.workspaceFilesView?.outlinePage : this.sidebarEl
     const panel = this.outlinePanelEl
     const item = panel?.querySelectorAll<HTMLElement>(`.${OUTLINE_CLASS_NAMES.item}`)[index]
     if (!sidebar || !panel || !item || !this.view) {
@@ -12146,8 +12284,11 @@ export class WebviewSyncController {
       : null
     const rootTitle = files?.element.querySelector<HTMLElement>('.vsidian-file-section-header .vsidian-file-root')
     const rootName = rootTitle?.querySelector<HTMLElement>('.vsidian-file-name')
+    const outlineTab = files?.header.querySelector<HTMLElement>('[data-page="outline"]') ?? null
     const workspaceFiles: PaintProbe['workspaceFiles'] = {
       snapshotOpen: files?.snapshotOpen,
+      outlineTabSelected: outlineTab?.getAttribute('aria-selected') === 'true',
+      outlineTabPainted: !!outlineTab && !outlineTab.hidden && hitPaintedElement(outlineTab),
       scmSelected: hitPaintedElement(files?.header.querySelector('[data-page="git"][aria-selected="true"]')),
       scmBadgePainted: hitPaintedElement(files?.header.querySelector('.vsidian-scm-count')),
       scmFilePainted: hitPaintedElement(files?.element.querySelector('.vsidian-scm-file')),
@@ -13710,8 +13851,10 @@ export class WebviewSyncController {
       }
     }
     const visibleIndices = outlineVisibleIndices(this.outlineItems, this.outlineExpanded)
+    const side = this.outlineSide()
     return {
-      active: this.outlineActive,
+      active: side === 'left' ? this.workspaceFilesPage === 'outline' : this.outlineActive,
+      side,
       togglePainted: hitPaintedElement(this.outlineToggleBtn),
       panelPainted: hitPaintedElement(panel, panel),
       toggleIconSizePx: iconSizeOf(this.outlineToggleBtn),

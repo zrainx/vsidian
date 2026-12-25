@@ -75,8 +75,16 @@ export interface GitGraph {
   expanded?: string
   details?: CommitDetails
 }
+/** 左侧栏页签：文件、源代码管理（Git）、大纲；一次只显示一页。 */
+export const SCM_PAGES = ['files', 'git', 'outline'] as const
+export type ScmPage = typeof SCM_PAGES[number]
+export function isScmPage(value: unknown): value is ScmPage {
+  return typeof value === 'string' && (SCM_PAGES as readonly string[]).includes(value)
+}
 export interface ScmSnapshot {
   active: boolean
+  /** 左侧栏当前页签；缺省按 active 回退到 git / files。 */
+  page?: ScmPage
   count?: number
   status: 'loading' | 'unavailable' | 'untrusted' | 'empty' | 'ready'
   repos: RepoInfo[]
@@ -89,7 +97,7 @@ export const REPO_ACTIONS = ['menu','branch','createBranch','fetch','pull','push
 export type RepoAction = typeof REPO_ACTIONS[number]
 type Target = { repo: string; revision: string }
 export type ScmAction =
-  | { action: 'git' | 'files' | 'init' | 'clone' | 'enable' | 'trust' | 'native' | 'pickRepo' | 'refreshAll' }
+  | { action: 'git' | 'files' | 'outline' | 'init' | 'clone' | 'enable' | 'trust' | 'native' | 'pickRepo' | 'refreshAll' }
   | { action: 'split'; value: number }
   | { action: 'scroll'; top: number; bottom: number; anchor?: { repo: string; hash: string; offset: number } }
   | { action: 'fold'; section: string; repo?: string }
@@ -112,7 +120,7 @@ const natural = (v: unknown): v is number => typeof v === 'number' && Number.isS
 const section = (v: unknown) => str(v) && ['changes','graph','repo','merge','index','work','untracked'].includes(v)
 export function isScmRequest(v: Record<string, unknown>): boolean {
   switch (v.action) {
-    case 'git': case 'files': case 'init': case 'clone': case 'enable': case 'trust':
+    case 'git': case 'files': case 'outline': case 'init': case 'clone': case 'enable': case 'trust':
     case 'native': case 'pickRepo': case 'refreshAll': return true
     case 'split': return natural(v.value) && v.value <= 100
     case 'scroll': return natural(v.top) && natural(v.bottom) && (v.anchor === undefined ||
@@ -161,7 +169,8 @@ function validGraph(v: unknown) {
       bool(v.details.shallow) && Array.isArray(v.details.files) && v.details.files.every(validFile)))
 }
 export function isScmSnapshot(v: unknown): v is ScmSnapshot {
-  return record(v) && bool(v.active) && (v.count === undefined || natural(v.count)) && str(v.status) &&
+  return record(v) && bool(v.active) && (v.page === undefined || isScmPage(v.page)) &&
+    (v.count === undefined || natural(v.count)) && str(v.status) &&
     ['loading','unavailable','untrusted','empty','ready'].includes(v.status) && strings(v.folded) &&
     Array.isArray(v.scroll) && v.scroll.length === 2 && v.scroll.every(natural) &&
     (v.split === undefined || (natural(v.split) && v.split <= 100)) && (v.graph === undefined || validGraph(v.graph)) &&

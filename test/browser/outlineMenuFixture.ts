@@ -22,6 +22,8 @@ const controller = new WebviewSyncController({
 })
 const sent: Array<{ kind: string; [k: string]: unknown }> = []
 controller.mount(document.getElementById('app')!, [keymap.of(defaultKeymap)])
+// 大纲位置：本夹具钉住右侧栏面板形态（默认位置为左侧栏大纲页签）
+controller.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
 
 /** 菜单观测（断言用户看到的东西：浮层几何、子菜单显隐、编辑态与文本）。
  *  注意：返回值经 Playwright evaluate 跨边界序列化——只含标量与可克隆

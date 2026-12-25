@@ -129,8 +129,24 @@ export class WorkspaceFilesView {
   readonly scm: SourceControlView
   readonly element: HTMLElement
   readonly header: HTMLElement
+  /** 大纲页内容容器：大纲挂到左侧栏时，大纲工具条/滑块/面板装入此处。 */
+  readonly outlinePage: HTMLElement
   readonly treeActions: readonly HTMLButtonElement[]
   readonly layout: WorkspaceFilesLayoutControls
+  private outlineTabVisible = false
+  private lastPage: 'files' | 'git' | 'outline' = 'files'
+  /** 大纲页签是否出现在左侧栏（设置 editor.outlineSide 为 left）。 */
+  setOutlineTabVisible(visible: boolean): void {
+    if (this.outlineTabVisible === visible) return
+    this.outlineTabVisible = visible
+    this.scm.setOutlineTabVisible(visible)
+    this.applyOutlinePage(this.lastPage)
+  }
+  private applyOutlinePage(page: 'files' | 'git' | 'outline'): void {
+    const show = this.outlineTabVisible && page === 'outline'
+    this.element.classList.toggle('vsidian-show-outline', show)
+    this.element.classList.toggle('vsidian-outline-active', show)
+  }
   private readonly tree: HTMLElement
   private readonly scroll: HTMLElement
   private readonly opened: ReturnType<typeof fileSection>
@@ -156,7 +172,7 @@ export class WorkspaceFilesView {
   constructor(body: HTMLElement, private readonly send: (request: WorkspaceFilesRequest) => void, private readonly host: WorkspaceFilesHost) {
     this.element = document.createElement('aside')
     this.element.id = 'vsidian-file-sidebar'
-    this.element.className = 'vsidian-file-sidebar'
+    this.element.className = 'vsidian-file-sidebar vsidian-outline-host'
     this.element.inert = true
     bindLocale(this.element, 'aria-label', 'scm.left')
 
@@ -211,7 +227,11 @@ export class WorkspaceFilesView {
     this.workspace.section.append(this.scroll)
     this.layout = new WorkspaceFilesLayoutControls(body, this.element, this.opened.section, this.openedList,
       (dimension, value) => this.send({ kind: 'workspaceFiles.resize', dimension, value }))
-    this.element.append(this.header, this.opened.section, this.layout.heightHandle, this.workspace.section, this.scm.element, this.layout.widthHandle)
+    this.outlinePage = document.createElement('div')
+    this.outlinePage.className = 'vsidian-outline-page'
+    this.outlinePage.id = 'vsidian-outline-page'
+    this.element.append(this.header, this.opened.section, this.layout.heightHandle, this.workspace.section, this.scm.element,
+      this.outlinePage, this.layout.widthHandle)
     this.releaseRails = [attachOverlayScrollbar(this.openedList, 'workspaceFiles.opened'),
       attachOverlayScrollbar(this.scroll, 'workspaceFiles.workspace')]
     this.bindTreeDrag()
@@ -232,9 +252,13 @@ export class WorkspaceFilesView {
       }).catch(error => console.warn('Great Icons', error)).finally(() => { this.iconsLoading = false })
     }
     this.element.inert = !snapshot.open
-    const isGit = snapshot.open && !!snapshot.scm?.active
+    const page = snapshot.page ?? (snapshot.scm?.active ? 'git' : 'files')
+    this.lastPage = page
+    // 无 Git 扩展时宿主不发送 scm 快照：沿用旧行为，文件页始终可用
+    const isGit = snapshot.open && page === 'git' && snapshot.scm !== undefined
     this.element.classList.toggle('vsidian-show-scm', isGit)
-    this.scm.apply(snapshot.open ? snapshot.scm : undefined)
+    this.applyOutlinePage(page)
+    this.scm.apply(snapshot.open ? snapshot.scm : undefined, snapshot.open ? page : undefined)
     if (isGit) {
       this.cancelFileClick()
       this.clearFileDrag()

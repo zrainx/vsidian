@@ -888,7 +888,7 @@ function createOutlineResetIcon(): SVGSVGElement {
 /** 大纲按钮图标（#54：Obsidian outline / lucide list 意象）：三条横线 +
  *  左端短点。线宽不写在 SVG 属性上（样式失效时由集成绘制断言暴露的口径
  *  与 #53 侧栏图标一致） */
-function createOutlineListIcon(): SVGSVGElement {
+export function createOutlineListIcon(): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('viewBox', '0 0 16 16')
   svg.setAttribute('fill', 'none')

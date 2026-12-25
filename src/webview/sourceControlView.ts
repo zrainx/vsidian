@@ -1,9 +1,10 @@
 import MarkdownIt from 'markdown-it'
 import { t, currentLocaleLang, onLocaleChanged } from '../shared/i18n'
 import type { MessageKey } from '../shared/locales/en'
-import { COMMIT_MARKDOWN_OPTIONS, graphLanes, type ChangeRow, type CommitPreviewReply, type GitGraph, type GraphCommit, type Group, type HistoryFile, type RepoInfo, type ScmAction, type ScmSnapshot } from '../shared/sourceControl'
+import { COMMIT_MARKDOWN_OPTIONS, graphLanes, type ChangeRow, type CommitPreviewReply, type GitGraph, type GraphCommit, type Group, type HistoryFile, type RepoInfo, type ScmAction, type ScmPage, type ScmSnapshot } from '../shared/sourceControl'
 import { planHoverPopupPlacement } from './hoverPopupGeometry'
 import { bindLocale, bindLocaleAttrs } from './localeDom'
+import { createOutlineListIcon } from './outline'
 import { attachOverlayScrollbar } from './overlayScrollbar'
 import { bindSplitDrag } from './workspaceFilesLayout'
 
@@ -547,6 +548,9 @@ export class SourceControlView {
   private readonly views = new Map<string,RepositoryView>()
   private readonly inputResize?: ResizeObserver
   private readonly tabs: HTMLButtonElement[] = []
+  private readonly outlineTab: HTMLButtonElement
+  private outlineTabVisible = false
+  private page: ScmPage = 'files'
   private readonly unsubscribe: () => void
   private paint?: Paint
   private state?: ScmSnapshot
@@ -565,6 +569,18 @@ export class SourceControlView {
     })
     header.setAttribute('role','tablist')
     bindLocale(header, 'aria-label', 'scm.left')
+    const moveTab = (e: KeyboardEvent) => {
+      if (!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return
+      e.preventDefault()
+      const visible = this.tabs.filter(tab => !tab.hidden)
+      const current = visible.indexOf(e.currentTarget as HTMLButtonElement)
+      if (current < 0) return
+      const target = e.key === 'Home' ? 0 : e.key === 'End' ? visible.length - 1
+        : e.key === 'ArrowRight' ? (current + 1) % visible.length
+        : (current - 1 + visible.length) % visible.length
+      visible[target]?.focus()
+      visible[target]?.click()
+    }
     for (const page of ['files','git'] as const) {
       const btn = button('vsidian-scm-tab','',() => this.send({ action: page }))
       bindLocaleAttrs(btn, page === 'files' ? 'workspaceFiles.title' : 'scm.title')
@@ -572,16 +588,20 @@ export class SourceControlView {
       btn.setAttribute('role','tab')
       btn.append(icon(page))
       if (page === 'git') btn.append(this.badge)
-      btn.onkeydown = e => {
-        if (!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return
-        e.preventDefault()
-        const target = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : Number(page === 'files')
-        this.tabs[target].focus()
-        this.tabs[target].click()
-      }
+      btn.onkeydown = moveTab
       this.tabs.push(btn)
       header.append(btn)
     }
+    // 大纲页签：仅在大纲位于左侧栏时显示（设置 editor.outlineSide）
+    this.outlineTab = button('vsidian-scm-tab','',() => this.send({ action: 'outline' }))
+    bindLocaleAttrs(this.outlineTab, 'outline.label')
+    this.outlineTab.dataset.page = 'outline'
+    this.outlineTab.setAttribute('role','tab')
+    this.outlineTab.append(createOutlineListIcon())
+    this.outlineTab.hidden = true
+    this.outlineTab.onkeydown = moveTab
+    this.tabs.push(this.outlineTab)
+    header.append(this.outlineTab)
     this.badge.hidden = true
     this.element.hidden = true
     this.element.append(this.changes.section, this.split, this.graph.section)
@@ -683,12 +703,26 @@ export class SourceControlView {
     })
   }
 
-  apply(state?: ScmSnapshot) {
+  /** 大纲页签仅在大纲挂到左侧栏时出现（设置 editor.outlineSide）。 */
+  setOutlineTabVisible(visible: boolean) {
+    if (this.outlineTabVisible === visible) return
+    this.outlineTabVisible = visible
+    this.outlineTab.hidden = !visible
+    this.apply(this.state, this.page)
+  }
+
+  apply(state?: ScmSnapshot, page?: ScmPage) {
     const last = this.state
     this.state = state
     this.element.hidden = !state?.active
+    const current = page ?? state?.page ?? (state?.active ? 'git' : 'files')
+    this.page = current
+    // 大纲页签隐藏时（设置切右）遗留的 outline 页按文件页呈现，避免无页签选中
+    const shown = current === 'outline' && !this.outlineTabVisible ? 'files' : current
     this.tabs.forEach((tab,i) => {
-      const selected = !!state?.active === (i === 1)
+      const selected = i === 2
+        ? this.outlineTabVisible && current === 'outline'
+        : shown !== 'outline' && !!state?.active === (i === 1)
       tab.setAttribute('aria-selected', String(selected))
       tab.tabIndex = selected ? 0 : -1
     })

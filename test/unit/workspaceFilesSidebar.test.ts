@@ -353,6 +353,19 @@ function scmFixture() {
   return { client, repositories }
 }
 
+it('左侧栏页签：大纲页签可选中并保持左侧栏展开，切回文件页后 scm.active 仍为假', async () => {
+  const { client } = scmFixture()
+  client.request({ kind: 'workspaceFiles.scm', action: 'outline' })
+  await vi.waitFor(() => expect(client.snapshot()?.page).toBe('outline'))
+  expect(client.snapshot()?.open).toBe(true)
+  expect(client.snapshot()?.scm?.active).toBe(false)
+  expect(client.snapshot()?.scm?.page).toBe('outline')
+  client.request({ kind: 'workspaceFiles.scm', action: 'files' })
+  await vi.waitFor(() => expect(client.snapshot()?.page).toBe('files'))
+  expect(client.snapshot()?.scm?.active).toBe(false)
+  expect(client.snapshot()?.scm?.page).toBe('files')
+})
+
 it.each(['stage','unstage','discard'] as const)('文件名 [ab].md 不能作为模式扩大 %s 范围', async action => {
   const { client, repositories: [a] } = scmFixture()
   const uri = makeUri('/notes/[ab].md')

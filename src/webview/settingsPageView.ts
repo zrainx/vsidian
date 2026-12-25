@@ -17,6 +17,7 @@ import {
   EXPORT_SETTINGS_SECTION_ID,
   HTML_FADED_SOURCE_KEY,
   MINIMAP_LIVE_ENABLED_KEY,
+  OUTLINE_SIDE_KEY,
   MINIMAP_READING_ENABLED_KEY,
   MINIMAP_WIDTH_KEY,
   READABLE_LINE_WIDTH_KEY,
@@ -772,7 +773,7 @@ export class SettingsPageView {
     })
     return [
       { titleKey: 'settings.groupLayoutAndMinimap', icon: 'layoutMinimap',
-        defs: defsFor(READABLE_LINE_WIDTH_KEY, MINIMAP_LIVE_ENABLED_KEY, MINIMAP_READING_ENABLED_KEY, MINIMAP_WIDTH_KEY) },
+        defs: defsFor(READABLE_LINE_WIDTH_KEY, OUTLINE_SIDE_KEY, MINIMAP_LIVE_ENABLED_KEY, MINIMAP_READING_ENABLED_KEY, MINIMAP_WIDTH_KEY) },
       { titleKey: 'settings.groupLivePreview', icon: 'livePreview',
         defs: defsFor(SHOW_LINE_NUMBERS_KEY, GIT_GUTTER_KEY, HTML_FADED_SOURCE_KEY) },
       { titleKey: 'settings.groupReadingMode', icon: 'openBook',

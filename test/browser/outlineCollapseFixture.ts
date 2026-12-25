@@ -13,6 +13,8 @@ const controller = new WebviewSyncController({
   getState() { return undefined }, setState() {},
 })
 controller.mount(document.getElementById('app')!, [keymap.of(defaultKeymap)])
+// 大纲位置：本夹具钉住右侧栏面板形态（默认位置为左侧栏大纲页签）
+controller.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
 
 /** 大纲面板观测（断言用户看到的东西：折叠隐藏、active 圆点 computed
  *  背景、高亮行与面板可视区的几何关系） */

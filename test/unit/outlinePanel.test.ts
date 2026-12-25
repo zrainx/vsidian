@@ -79,6 +79,8 @@ function mountOutline(h: BridgeHarness, text = DOC): { c: WebviewSyncController;
   const c = new WebviewSyncController(h.bridge)
   const parent = document.createElement('div')
   mountTestController(c, parent)
+  // 本文件钉住右侧栏面板行为：显式指定大纲位置为右侧（默认左侧见 outlineLeftPanel）
+  c.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
   c.handleHostMessage({ kind: 'init', sessionId: 's1', docUri: DOC_URI, version: 1, text })
   return { c, parent }
 }
@@ -418,6 +420,7 @@ describe('持久化与重载恢复', () => {
     const parent2 = document.createElement('div')
     const c2 = new WebviewSyncController(h.bridge)
     mountTestController(c2, parent2)
+    c2.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
     c2.handleHostMessage({ kind: 'init', sessionId: 's1', docUri: DOC_URI, version: 1, text: DOC })
     const state = viewState(c2, h)
     expect(state.sidebar?.open).toBe(true)
@@ -672,6 +675,7 @@ describe('档位持久化与手动折叠存活（#67）', () => {
     const parent2 = document.createElement('div')
     const c2 = new WebviewSyncController(h.bridge)
     mountTestController(c2, parent2)
+    c2.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
     c2.handleHostMessage({ kind: 'init', sessionId: 's1', docUri: DOC_URI, version: 1, text: COLLAPSE_DOC })
     openSidebar(c2)
     const state = viewState(c2, h)
@@ -696,6 +700,7 @@ describe('档位持久化与手动折叠存活（#67）', () => {
     const parent2 = document.createElement('div')
     const c2 = new WebviewSyncController(h.bridge)
     mountTestController(c2, parent2)
+    c2.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
     c2.handleHostMessage({ kind: 'init', sessionId: 's1', docUri: DOC_URI, version: 1, text: COLLAPSE_DOC })
     openSidebar(c2)
     expect(collapseDom(parent2).hiddenIndices()).toEqual([]) // 档 5 精确集 = 全展开

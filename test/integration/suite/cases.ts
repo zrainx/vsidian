@@ -552,6 +552,14 @@ async function waitSettings(expected: Record<string, unknown>): Promise<void> {
   throw new Error(`等待超时：设置未稳定为 ${JSON.stringify(expected)}`)
 }
 
+/** 大纲位置：把大纲切到右侧栏面板（旧右侧栏面板用例显式指定；默认左侧页签，
+ *  每用例前的设置重置会把该项恢复默认值）。 */
+async function useRightOutlineSide(): Promise<void> {
+  const expected = { 'editor.outlineSide': 'right' }
+  await vscode.commands.executeCommand(CMD.setSettings, expected)
+  await waitSettings(expected)
+}
+
 /** 等待活动文本编辑器变为指定文档（#38：source 态切换的落位断言） */
 async function waitActiveTextEditor(file: string): Promise<vscode.TextEditor> {
   const uri = wsUri(file).toString()
@@ -1129,6 +1137,7 @@ interface ViewState {
   /** #54 大纲观测：面板态、绘制层证据与全文标题序列（protocol.ts OutlineProbe） */
   outline?: {
     active: boolean
+    side?: 'left' | 'right'
     togglePainted: boolean
     panelPainted: boolean
     toggleIconSizePx: number | null
@@ -8283,6 +8292,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // ---- #54 右侧栏大纲面板 ----
 
   ['大纲面板展开：绘制层可见与全文标题序列一致（#54）', async () => {
+    await useRightOutlineSide()
     // 绘制层断言口径（视觉层断言必查）：大纲按钮与面板可见性经
     // elementFromPoint 命中证明（侧栏收起 / 面板 display:none / 样式注入
     // 失效时命中必失败）；内容一致性经 view.state 的 outline.items 对拍
@@ -8353,6 +8363,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲面板切换与编辑更新：active 两态绘制证据、文本变更后大纲跟随（#54）', async () => {
+    await useRightOutlineSide()
     await openWithEditor('outline.md')
     await waitSessionReady('outline.md')
     const uri = wsUri('outline.md').toString()
@@ -8409,6 +8420,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲与模式切换正交：两模式下序列不变、面板持续绘制（#54）', async () => {
+    await useRightOutlineSide()
     await openWithEditor('outline.md')
     await waitSessionReady('outline.md')
     const uri = wsUri('outline.md').toString()
@@ -8441,6 +8453,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['长大纲面板可滚动：高度受宿主约束、超长内容溢出可滚（评审修复）', async () => {
+    await useRightOutlineSide()
     // P1-1 回归（视觉层断言）：修复前面板无高度约束（height:auto 长到内容
     // 高度），被宿主 overflow:hidden 裁剪——clientHeight==scrollHeight 使
     // overflow-y 永不激活，末条不可达，且面板中心点落到宿主可视区外使
@@ -8477,6 +8490,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲条目行内样式透传与主题色同源：标记渲染、字重与颜色绘制证据（#65）', async () => {
+    await useRightOutlineSide()
     // 绘制层断言口径（视觉层断言必查）：outline.style 经 computed style 读取
     // 条目与标记 span 的字重/字体族/颜色——CSS 注入失效（如 CSP 拦截）或
     // 选择器写错时取不到目标元素或值退化，数据层 plainText/spans 对拍源文档
@@ -8539,6 +8553,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // ---- #66 大纲点击跳转与常驻高亮 ----
 
   ['大纲点击跳转与常驻高亮：双模式定位、绘制层高亮、零写回、防抖动护栏（#66）', async () => {
+    await useRightOutlineSide()
     // 断言口径（视觉层断言必查）：
     // - 点击跳转：live 光标落标题行首（selectionOffset 对拍宿主 offset）、
     //   reading 锚点为标题块 start（readingAnchorStart 对拍）——复用
@@ -8628,6 +8643,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // ---- #67 大纲折叠滑块与手动折叠 ----
 
   ['大纲折叠滑块与手动折叠：档位语义、绘制层证据、滚动展开、编辑存活（#67）', async () => {
+    await useRightOutlineSide()
     // 断言口径（视觉层断言必查）：
     // - 档位语义：visibleIndices 状态对拍（档 1 = 展开 H1 父节点 → 51 条
     //   可见；档 0 = 只露顶层）——「展开到 Hn = 展开 level≤n 父节点」而非
@@ -8763,6 +8779,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // ---- #68 大纲工具条与标题搜索 ----
 
   ['大纲工具条与标题搜索：过滤、片段高亮绘制、快照回放、重置与跳末（#68）', async () => {
+    await useRightOutlineSide()
     // 断言口径（视觉层断言必查）：
     // - 工具条装配与绘制：toolbarPainted（elementFromPoint 命中，样式注入
     //   失败时必失败）+ 按钮可访问名称 + placeholder 文案
@@ -8856,6 +8873,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // ---- #69 大纲右键菜单 ----
 
   ['大纲右键菜单开合与结构命令：绘制层证据、折叠状态对拍（#69）', async () => {
+    await useRightOutlineSide()
     // 断言口径（视觉层断言必查）：menuPainted 是菜单容器的 elementFromPoint
     // 命中（真实布局 + 浮层样式生效——样式失效时 DOM 存在但命中失败）；
     // 结构命令经 outline.test.contextMenu + menuClick 真实按钮点击链路驱动，
@@ -8907,6 +8925,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲复制五项经宿主剪贴板：端到端读写对拍（#69）', async () => {
+    await useRightOutlineSide()
     // 断言口径：复制走 webview→宿主 clipboard.write 消息桥，宿主
     // env.clipboard.writeText 写入系统剪贴板——集成侧以 readText 读回对拍
     // （端到端：webview 载荷计算 → 消息桥 → 宿主拼接 → 剪贴板全程真实）；
@@ -9032,6 +9051,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲调整层级写回：钳制、单事务撤销、控制域外零变更（#69）', async () => {
+    await useRightOutlineSide()
     // 断言口径：写操作对权威文档生效（doc.getText 对拍）+ sessionState 的
     // version/appliedEdits 推进（单笔 edit.request）+ history.request undo
     // 完整回滚（单事务可一次撤销）
@@ -9093,6 +9113,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲重命名与删除：编辑原文保留标记、整控制域删除、撤销回滚（#69）', async () => {
+    await useRightOutlineSide()
     await openWithEditor('outline-menu.md')
     await waitSessionReady('outline-menu.md')
     const uri = wsUri('outline-menu.md').toString()
@@ -9158,6 +9179,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // ---- #70 大纲拖拽排序 ----
 
   ['大纲拖拽三态写回：全文对拍、控制域外零变更、单事务撤销（#70）', async () => {
+    await useRightOutlineSide()
     // 断言口径：写操作对权威文档生效（doc.getText 全文对拍）+ sessionState 的
     // appliedEdits 每次拖拽恰好 +1（单笔 edit.request）+ history.request undo
     // 完整回滚（单事务可一次撤销）。outline.test.drag 驱动真实 pointer 事件
@@ -9242,6 +9264,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲拖拽无效落点与悬停观测：拒绝零写回、落点指示绘制层证据（#70）', async () => {
+    await useRightOutlineSide()
     // 断言口径（视觉层断言必查）：dropHintPainted 是落点指示的中心点命中 +
     // computed 插入线/包裹高亮可读（样式失效时类在而视觉差异不在）；无效
     // 落点（拖入自身子树）不显示指示、drop 零写回；Esc 取消零写回
@@ -9289,6 +9312,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   }],
 
   ['大纲折叠与搜索态下的拖拽：视图状态随写回存活重算（#70）', async () => {
+    await useRightOutlineSide()
     // 折叠态：No-Expand 下拖可见条目（戊 → 甲之前），写回后折叠迁移语义
     // 保持（戊升至首位、甲的子树仍折叠遮蔽）；搜索态：词条保持、过滤对
     // 新序列重算
@@ -9356,6 +9380,87 @@ export const cases: Array<[string, () => Promise<void>]> = [
     }
     await vscode.commands.executeCommand(CMD.postToPanel, uri, { kind: 'sidebar.test.click' })
     await waitViewState('outline-drag.md', (v) => v.sidebar?.open === false)
+  }],
+
+  // ---- 大纲默认位置：左侧栏「大纲」页签（editor.outlineSide 默认 left）----
+
+  ['大纲默认位于左侧栏「大纲」页签：页签绘制与面板绘制（editor.outlineSide 默认 left）', async () => {
+    await openWithEditor('outline.md')
+    await waitSessionReady('outline.md')
+    const uri = wsUri('outline.md').toString()
+    const toggleLeft = () => vscode.commands.executeCommand('onegayi.vsidian.ui.workspaceFilesToggle')
+    const initial = await waitViewState('outline.md',
+      (v) => v.outline !== undefined && v.paint?.workspaceFiles?.snapshotOpen !== undefined)
+    assert(initial.outline!.side === 'left', `默认大纲位置应为左侧栏页签，实际 ${String(initial.outline!.side)}`)
+    if (initial.paint?.workspaceFiles?.snapshotOpen === true) {
+      assert(await toggleLeft(), '先收起左侧栏，确保从收起态开始')
+      await waitViewState('outline.md', (v) => v.paint?.workspaceFiles?.snapshotOpen === false)
+    }
+    // 默认左侧栏收起：大纲位置仍为左侧页签
+    const closed = await waitViewState('outline.md', (v) => v.outline !== undefined)
+    assert(closed.outline!.side === 'left', '左侧栏收起时大纲位置仍为左侧页签')
+    // 命令/测试钩子切换大纲：宿主打开左侧栏并切到「大纲」页签
+    await vscode.commands.executeCommand(CMD.postToPanel, uri, { kind: 'outline.test.click' })
+    const opened = await waitViewState('outline.md', (v) =>
+      v.outline?.side === 'left' && v.outline.active === true && v.outline.panelPainted === true &&
+      v.paint?.workspaceFiles?.outlineTabSelected === true && v.paint.workspaceFiles.outlineTabPainted === true)
+    assert(opened.outline!.panelPainted === true,
+      `左侧栏大纲面板应真实绘制（命中失败：${JSON.stringify(opened.outline)}）`)
+    assert(opened.paint?.workspaceFiles?.outlineTabPainted === true, '左侧栏大纲页签应真实绘制')
+    assert(opened.outline!.panelAriaLabel === editorMessages()['outline.label'],
+      `大纲面板可访问名称应为「${editorMessages()['outline.label']}」，实际 ${String(opened.outline!.panelAriaLabel)}`)
+    assert(opened.outline!.items.length === 10,
+      `大纲条目应为 10 项（与标题序列对拍），实际 ${opened.outline!.items.length}`)
+    // 再点一次：切回文件页，大纲面板不再绘制
+    await vscode.commands.executeCommand(CMD.postToPanel, uri, { kind: 'outline.test.click' })
+    const hidden = await waitViewState('outline.md',
+      (v) => v.outline?.active === false && v.outline.panelPainted === false)
+    assert(hidden.outline!.panelPainted === false, '切回文件页后大纲面板不得绘制')
+    // 收尾：收起左侧栏（避免跨用例状态泄漏）
+    assert(await toggleLeft(), '收起左侧栏收尾')
+  }],
+
+  ['大纲位置设置热切换：左侧栏页签 ↔ 右侧栏面板（editor.outlineSide）', async () => {
+    await openWithEditor('outline.md')
+    await waitSessionReady('outline.md')
+    const uri = wsUri('outline.md').toString()
+    const toggleLeft = () => vscode.commands.executeCommand('onegayi.vsidian.ui.workspaceFilesToggle')
+    const initial = await waitViewState('outline.md',
+      (v) => v.outline !== undefined && v.paint?.workspaceFiles?.snapshotOpen !== undefined)
+    if (initial.paint?.workspaceFiles?.snapshotOpen === false) {
+      assert(await toggleLeft(), '先展开左侧栏')
+      await waitViewState('outline.md', (v) => v.paint?.workspaceFiles?.snapshotOpen === true)
+    }
+    // 左侧默认位置：切到大纲页签并真实绘制
+    await vscode.commands.executeCommand(CMD.postToPanel, uri, { kind: 'outline.test.click' })
+    const left = await waitViewState('outline.md',
+      (v) => v.outline?.side === 'left' && v.outline.active === true && v.outline.panelPainted === true)
+    assert(left.outline!.side === 'left', '默认应在左侧栏')
+    // 设置热切到右侧栏面板：大纲立即搬到右侧栏，左侧栏大纲页签隐藏
+    await useRightOutlineSide()
+    const moved = await waitViewState('outline.md', (v) =>
+      v.outline?.side === 'right' && v.paint?.workspaceFiles?.outlineTabPainted === false)
+    assert(moved.outline!.side === 'right', '设置切右后大纲应迁往右侧栏')
+    assert(moved.paint?.workspaceFiles?.outlineTabPainted === false, '右侧模式下左侧栏不显示大纲页签')
+    // 展开右侧栏：大纲面板在右侧栏真实绘制
+    await vscode.commands.executeCommand(CMD.postToPanel, uri, { kind: 'sidebar.test.click' })
+    const right = await waitViewState('outline.md',
+      (v) => v.sidebar?.open === true && (v.sidebar.sidebarWidthPx ?? 0) > 200 && v.outline?.panelPainted === true)
+    assert(right.outline!.panelPainted === true,
+      `右侧栏大纲面板应真实绘制（命中失败：${JSON.stringify(right.outline)}）`)
+    // 再切回左侧：左侧栏仍展开且页签恢复为大纲，面板绘制回到左侧栏
+    await vscode.commands.executeCommand(CMD.setSettings, { 'editor.outlineSide': 'left' })
+    await waitSettings({ 'editor.outlineSide': 'left' })
+    const back = await waitViewState('outline.md',
+      (v) => v.outline?.side === 'left' && v.outline.active === true && v.outline.panelPainted === true)
+    assert(back.outline!.side === 'left', '切回左侧后应恢复左侧栏大纲页签')
+    // 收尾：关闭右侧栏与左侧栏
+    await vscode.commands.executeCommand(CMD.postToPanel, uri, { kind: 'sidebar.test.click' })
+    await waitViewState('outline.md', (v) => v.sidebar?.open === false)
+    const last = await waitViewState('outline.md', (v) => v.paint?.workspaceFiles?.snapshotOpen !== undefined)
+    if (last.paint?.workspaceFiles?.snapshotOpen === true) {
+      assert(await toggleLeft(), '收起左侧栏收尾')
+    }
   }],
 
   // ---- 工单 #59：公式渲染（KaTeX）实时预览/阅读/一致性 ----
@@ -13367,6 +13472,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // ---- #197 反链面板：索引就绪 → 面板显示 → 点击跳转，四态与互斥 ----
 
   ['反链面板：索引就绪后按稳定序列显示反链并真实绘制（#197）', async () => {
+    await useRightOutlineSide()
     await openWithEditor('反链目标.md')
     await waitSessionReady('反链目标.md')
     const uri = wsUri('反链目标.md').toString()
@@ -13624,6 +13730,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   //      反链面板形态改版的分组卡片/命中高亮/搜索/排序 ----
 
   ['出链面板：条目序列与真实绘制，三面板互斥（出链面板批次）', async () => {
+    await useRightOutlineSide()
     await openWithEditor('出链源.md')
     await waitSessionReady('出链源.md')
     const uri = wsUri('出链源.md').toString()
@@ -16243,6 +16350,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // / Reading 滚动定位双模式各验一条）；绘制层断言落在 view.state.paint.
   // hoverPopup（elementFromPoint 命中 + computed 背景——视觉层断言约定）
   ['悬停大纲：Ctrl 悬停条目弹出标题引用浮窗（全文+锚点+打开跳转+绘制层）（#577）', async () => {
+    await useRightOutlineSide()
     await openWithEditor('悬停 大纲.md')
     await waitSessionReady('悬停 大纲.md')
     const uri = wsUri('悬停 大纲.md').toString()
@@ -16313,6 +16421,7 @@ export const cases: Array<[string, () => Promise<void>]> = [
   // 开关；waitSettings 读回防护对冲 globalState 迟到回翻）与编辑触发条目
   // 重建的浮窗释放（replaceChildren 不派发 mouseout，靠域释放兜底）
   ['悬停大纲：补触发、设置开关生命周期与条目重建释放（#577）', async () => {
+    await useRightOutlineSide()
     await openWithEditor('悬停 大纲.md')
     await waitSessionReady('悬停 大纲.md')
     const uri = wsUri('悬停 大纲.md').toString()

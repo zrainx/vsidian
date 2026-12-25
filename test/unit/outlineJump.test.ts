@@ -58,6 +58,8 @@ function mountJump(h: BridgeHarness): { c: WebviewSyncController; parent: HTMLEl
   const c = new WebviewSyncController(h.bridge)
   const parent = document.createElement('div')
   mountTestController(c, parent)
+  // 本文件钉住右侧栏面板行为：显式指定大纲位置为右侧（默认左侧见 outlineLeftPanel）
+  c.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
   c.handleHostMessage({ kind: 'init', sessionId: 's1', docUri: DOC_URI, version: 1, text: DOC })
   return { c, parent }
 }

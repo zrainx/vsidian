@@ -888,7 +888,7 @@ describe('显示独立分页与设置归属', () => {
     const cards = [...parent.querySelectorAll<HTMLElement>('.vsidian-settings-list > .vsidian-settings-group')]
     expect(groupTitles(parent)).toEqual(['版面与预览地图', '实时预览', '阅读模式'])
     expect(cards.map(keysIn)).toEqual([
-      ['editor.readableLineWidth', 'editor.minimapLive', 'editor.minimapReading', 'editor.minimapWidth'],
+      ['editor.readableLineWidth', 'editor.outlineSide', 'editor.minimapLive', 'editor.minimapReading', 'editor.minimapWidth'],
       ['editor.lineNumbers', 'editor.gitGutter', 'editor.htmlFadedSource'],
       ['editor.readingBreaks', 'editor.readingTableLayout', 'editor.readingTableStickyHeader'],
     ])

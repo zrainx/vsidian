@@ -12,6 +12,8 @@ import '../../src/webview/main.css'
 bootLocaleFromDocument()
 const controller = new WebviewSyncController({ postMessage() {}, getState() { return undefined }, setState() {} })
 controller.mount(document.getElementById('app')!, [keymap.of(defaultKeymap)])
+// 大纲位置：本夹具钉住右侧栏面板形态（默认位置为左侧栏大纲页签）
+controller.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
 
 /** 大纲搜索观测（断言用户看到的东西：过滤隐藏、mark 绘制、工具条布局）。
  *  返回纯数据（DOM 元素与函数引用不可跨 evaluate 序列化；元素操作走

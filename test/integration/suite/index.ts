@@ -15,6 +15,7 @@ import {
   READING_TABLE_LAYOUT_DEFAULT, READING_TABLE_LAYOUT_KEY,
   READING_TABLE_STICKY_HEADER_DEFAULT, READING_TABLE_STICKY_HEADER_KEY,
   HTML_FADED_SOURCE_DEFAULT, HTML_FADED_SOURCE_KEY,
+  OUTLINE_SIDE_DEFAULT, OUTLINE_SIDE_KEY,
   TAB_RETENTION_ENABLED_DEFAULT, TAB_RETENTION_ENABLED_KEY,
   TAB_RETENTION_TTL_MINUTES_DEFAULT, TAB_RETENTION_TTL_MINUTES_KEY,
   TAB_RETENTION_MAX_PANELS_DEFAULT, TAB_RETENTION_MAX_PANELS_KEY,
@@ -192,6 +193,9 @@ export async function run(): Promise<void> {
             // #743 HTML 源码淡显：淡显用例自行显式开启，残留 true 会让后续
             // Live HTML 用例多出淡显副本
             [HTML_FADED_SOURCE_KEY]: HTML_FADED_SOURCE_DEFAULT,
+            // 大纲位置：右侧栏面板形态的用例显式切右，残留 right 会让后续
+            // 按默认左侧页签断言的用例失败
+            [OUTLINE_SIDE_KEY]: OUTLINE_SIDE_DEFAULT,
             ...RETENTION_DEFAULTS,
             ...(pdfBrowser ? { 'pdfExport.browserPath': pdfBrowser } : {}),
             // #161 图片粘贴三键并入重置面：pasteLocation/pasteSubpath 残留会
@@ -218,6 +222,7 @@ export async function run(): Promise<void> {
             readBack[READING_TABLE_LAYOUT_KEY] === READING_TABLE_LAYOUT_DEFAULT &&
             readBack[READING_TABLE_STICKY_HEADER_KEY] === READING_TABLE_STICKY_HEADER_DEFAULT &&
             readBack[HTML_FADED_SOURCE_KEY] === HTML_FADED_SOURCE_DEFAULT &&
+            readBack[OUTLINE_SIDE_KEY] === OUTLINE_SIDE_DEFAULT &&
             Object.entries(RETENTION_DEFAULTS).every(([key, value]) => readBack[key] === value) &&
             readBack['image.pasteLocation'] === 'same-dir' && readBack['image.pasteSubpath'] === 'assets') || attempt >= 10) {
             if (pdfPathMismatch) {

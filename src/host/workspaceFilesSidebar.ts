@@ -427,6 +427,7 @@ export class WorkspaceFilesSidebar implements vscode.Disposable {
     const generation = ++client.generation
     const snapshot: WorkspaceFilesSnapshot = {
       kind: 'workspaceFiles.snapshot', open: this.open, loading: false, canCreate: false, entries: [], tabs: [],
+      page: this.scm.currentPage,
       scm: this.git && this.scm.snapshot(this.git, client.draftOwner),
       folded: this.folded,
     }
@@ -574,9 +575,12 @@ export class WorkspaceFilesSidebar implements vscode.Disposable {
   private request(client: Client, request: WorkspaceFilesRequest): void {
     const send = client.send
     if (!send || !client.panel.active || this.clients.get(client.panel) !== client) return
-    const tab = request.kind === 'workspaceFiles.scm' && (request.action === 'files' || request.action === 'git')
+    const tab = request.kind === 'workspaceFiles.scm' &&
+      (request.action === 'files' || request.action === 'git' || request.action === 'outline')
     if (request.kind === 'workspaceFiles.toggle' || tab) {
-      if (tab) this.scm.select(request.action === 'git')
+      if (request.kind === 'workspaceFiles.scm' && (request.action === 'files' || request.action === 'git' || request.action === 'outline')) {
+        this.scm.select(request.action)
+      }
       this.open = tab || !this.open
       const open = this.open
       void Promise.resolve(this.store.update(OPEN_KEY, open)).catch(() =>

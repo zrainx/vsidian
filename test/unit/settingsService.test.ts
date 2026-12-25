@@ -148,6 +148,7 @@ describe('快照读取', () => {
     'pdfExport.pageNumberPosition': 'footer-center',
     'pdfExport.bookmarksEnabled': false,
       'editor.readableLineWidth': 0,
+      'editor.outlineSide': 'left',
       'editor.minimapLive': true,
       'editor.minimapReading': true,
       'editor.minimapWidth': 100,

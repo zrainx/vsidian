@@ -24,6 +24,8 @@ const bridge: VsCodeBridge = {
 
 const controller = new WebviewSyncController(bridge)
 controller.mount(document.getElementById('app')!, [keymap.of(defaultKeymap)])
+// 大纲位置：本夹具钉住右侧栏面板形态（默认位置为左侧栏大纲页签）
+controller.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
 
 const DOC_URI = 'file:///d%3A/notes/outline.md'
 const DOC_FS_PATH = 'd:\\notes\\outline.md'
@@ -54,7 +56,7 @@ Object.assign(window, {
   },
   /** 注入设置快照（hover.outlinePreview / hover.enabled 生效面） */
   applyOutlineSettings(values: Record<string, boolean | number | string>) {
-    controller.handleHostMessage({ kind: 'settings.snapshot', values })
+    controller.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right', ...values } })
   },
   /** 已出站消息快照 */
   hoverSent(): WebviewToHost[] {

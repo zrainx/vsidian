@@ -1925,17 +1925,19 @@ body.vscode-high-contrast #app .vsidian-quick-actions [data-icon='horizontalRule
 }
 
 /* ---- #54 大纲面板 ----
-   显隐唯一开关是侧栏容器的 vsidian-outline-active 类（与 #53 的
-   sidebar-open 类同模式）：默认 display:none，active 时 flex 列 + 纵向
-   滚动。滚动成立的前提（P1-1）：面板作为 .vsidian-sidebar-panel 的
-   flex 成员，高度被宿主钳制在侧栏剩余空间内（flex:1 + min-height:0
-   允许收缩），overflow-y 才有 scrollHeight > clientHeight 的滚动余量。
+   显隐唯一开关是大纲宿主容器的 vsidian-outline-active 类（与 #53 的
+   sidebar-open 类同模式；宿主容器 class 为 .vsidian-outline-host，
+   右侧栏与左侧栏大纲页共享同一套大纲样式）：默认 display:none，active
+   时 flex 列 + 纵向滚动。滚动成立的前提（P1-1）：面板作为 flex 列宿主
+   （右侧 .vsidian-sidebar-panel / 左侧 .vsidian-outline-page）的 flex
+   成员，高度被约束在剩余空间内（flex:1 + min-height:0 允许收缩），
+   overflow-y 才有 scrollHeight > clientHeight 的滚动余量。
    条目按级别缩进（用户可见的层级表达），长标题单行省略。 */
-#app .vsidian-sidebar .vsidian-outline-panel {
+#app .vsidian-outline-host .vsidian-outline-panel {
   display: none;
 }
 
-#app .vsidian-sidebar.vsidian-outline-active .vsidian-outline-panel {
+#app .vsidian-outline-host.vsidian-outline-active .vsidian-outline-panel {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -1945,7 +1947,7 @@ body.vscode-high-contrast #app .vsidian-quick-actions [data-icon='horizontalRule
   padding: 4px 12px;
 }
 
-.vsidian-sidebar .vsidian-outline-item {
+.vsidian-outline-host .vsidian-outline-item {
   /* flex 列面板内不收缩（P1-1 的另一半）：条目 overflow:hidden 使 flex
      item 的 min-height:auto 解析为 0，缺此声明时高度约束生效后长面板的
      条目被均匀压扁（行高 < 22px）、内容总高不再溢出容器，overflow-y
@@ -1971,27 +1973,27 @@ body.vscode-high-contrast #app .vsidian-quick-actions [data-icon='horizontalRule
   position: relative;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-1 {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-1 {
   padding-inline-start: 0;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-2 {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-2 {
   padding-inline-start: 10px;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-3 {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-3 {
   padding-inline-start: 20px;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-4 {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-4 {
   padding-inline-start: 30px;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-5 {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-5 {
   padding-inline-start: 40px;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-6 {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-6 {
   padding-inline-start: 50px;
 }
 
@@ -1999,12 +2001,12 @@ body.vscode-high-contrast #app .vsidian-quick-actions [data-icon='horizontalRule
    主题分级着色一处定义两处生效。#133 起经 :where() 零特异性——用户
    片段以裸 .vsidian-outline-level-n 单类规则即可按侧覆写层级色（清单
    条目 outline-item 的入口承诺；三侧同源变量关系不变） */
-:where(.vsidian-sidebar .vsidian-outline-item).vsidian-outline-level-1 { color: var(--vsidian-heading-color-1); }
-:where(.vsidian-sidebar .vsidian-outline-item).vsidian-outline-level-2 { color: var(--vsidian-heading-color-2); }
-:where(.vsidian-sidebar .vsidian-outline-item).vsidian-outline-level-3 { color: var(--vsidian-heading-color-3); }
-:where(.vsidian-sidebar .vsidian-outline-item).vsidian-outline-level-4 { color: var(--vsidian-heading-color-4); }
-:where(.vsidian-sidebar .vsidian-outline-item).vsidian-outline-level-5 { color: var(--vsidian-heading-color-5); }
-:where(.vsidian-sidebar .vsidian-outline-item).vsidian-outline-level-6 { color: var(--vsidian-heading-color-6); }
+:where(.vsidian-outline-host .vsidian-outline-item).vsidian-outline-level-1 { color: var(--vsidian-heading-color-1); }
+:where(.vsidian-outline-host .vsidian-outline-item).vsidian-outline-level-2 { color: var(--vsidian-heading-color-2); }
+:where(.vsidian-outline-host .vsidian-outline-item).vsidian-outline-level-3 { color: var(--vsidian-heading-color-3); }
+:where(.vsidian-outline-host .vsidian-outline-item).vsidian-outline-level-4 { color: var(--vsidian-heading-color-4); }
+:where(.vsidian-outline-host .vsidian-outline-item).vsidian-outline-level-5 { color: var(--vsidian-heading-color-5); }
+:where(.vsidian-outline-host .vsidian-outline-item).vsidian-outline-level-6 { color: var(--vsidian-heading-color-6); }
 
 /* ---- #65 行内样式透传：白名单标记的条目内呈现 ----
    语义元素（strong/em/code/del）+ 稳定类名双入口（样式与断言的锚点；
@@ -2012,33 +2014,33 @@ body.vscode-high-contrast #app .vsidian-quick-actions [data-icon='horizontalRule
    只认显式标记：strong 700 与条目 400 的对照是用户可见差异；行内代码
    背景与 live 侧 .vsidian-inline-code 同源变量（--vsidian-live-code-background）。
    双链/链接为纯文本（无 a 元素），不在此设链接样式 */
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-strong {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-strong {
   font-weight: 700;
 }
 
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-emphasis {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-emphasis {
   font-style: italic;
 }
 
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-code {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-code {
   font-family: var(--vscode-editor-font-family, monospace);
   background-color: var(--vsidian-live-code-background, rgba(128, 128, 128, 0.14));
   border-radius: 3px;
   padding: 0 2px;
 }
 
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-strike {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-strike {
   text-decoration: line-through;
 }
 
 /* #105 高亮透传：底色与正文同源变量（强调语义只认显式 == 标记） */
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-highlight {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-highlight {
   background-color: var(--vsidian-highlight-background);
   border-radius: 2px;
 }
 
 /* 空态占位：无标题文档的弱化反馈（保持面板可读内容与高度语义） */
-.vsidian-sidebar .vsidian-outline-empty {
+.vsidian-outline-host .vsidian-outline-empty {
   opacity: 0.7;
   padding: 8px 10px;
   font-size: var(--vsidian-outline-font-size, 12px);
@@ -2049,7 +2051,7 @@ body.vscode-high-contrast #app .vsidian-quick-actions [data-icon='horizontalRule
    located 条目的基础规则无背景（悬停浅档见下条 #99 规则）；颜色跟随
    VSCode 变量（无变量主题回退半透明灰），样式失效时无横条可被 computed
    断言捕获。这是常亮位置指示器，非滚动瞬时反馈 */
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-located {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-located {
   background: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.14));
   border-radius: 4px;
 }
@@ -2058,7 +2060,7 @@ body.vscode-high-contrast #app .vsidian-quick-actions [data-icon='horizontalRule
    对同一变量取 50% 透明度，主题换悬停色时浅档自动跟随）。:not(.located)
    排除重合——悬停行恰为 located 行时保持 located 底色不叠加（最多两条
    高亮、最少一条）；悬停互斥于单行、移出即恢复透明，纯 CSS 无 JS 状态 */
-.vsidian-sidebar .vsidian-outline-item:not(.vsidian-outline-located):hover {
+.vsidian-outline-host .vsidian-outline-item:not(.vsidian-outline-located):hover {
   background: color-mix(in srgb, var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.14)) 50%, transparent);
   border-radius: 4px;
 }
@@ -2498,7 +2500,7 @@ body.vscode-high-contrast #app {
    缩进引导变量（暗色主题自动适配）；span 是纯装饰——aria-hidden、
    pointer-events:none 不吞条目点击；线绘制于 located/hover 背景之上
    （子元素晚于背景绘制），穿过高亮行仍可见 */
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-guide {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-guide {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -2512,11 +2514,11 @@ body.vscode-high-contrast #app {
    按钮与侧栏顶栏按钮同形态（透明底、悬停高亮跟随 VSCode 变量）；搜索框
    占余宽（flex:1 + min-width:0——长词条不撑破侧栏），配色走 VSCode 输入
    变量族。可访问口径：按钮 aria-label + 搜索框 aria-label 与 placeholder */
-#app .vsidian-sidebar .vsidian-outline-toolbar {
+#app .vsidian-outline-host .vsidian-outline-toolbar {
   display: none;
 }
 
-#app .vsidian-sidebar.vsidian-outline-active .vsidian-outline-toolbar {
+#app .vsidian-outline-host.vsidian-outline-active .vsidian-outline-toolbar {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -2528,7 +2530,7 @@ body.vscode-high-contrast #app {
   padding: 0 10px;
 }
 
-#app .vsidian-sidebar .vsidian-outline-toolbar button {
+#app .vsidian-outline-host .vsidian-outline-toolbar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2544,19 +2546,19 @@ body.vscode-high-contrast #app {
   border-radius: 4px;
 }
 
-#app .vsidian-sidebar .vsidian-outline-toolbar button:hover,
-#app .vsidian-sidebar .vsidian-outline-toolbar button:focus-visible {
+#app .vsidian-outline-host .vsidian-outline-toolbar button:hover,
+#app .vsidian-outline-host .vsidian-outline-toolbar button:focus-visible {
   background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.16));
   outline: none;
 }
 
-#app .vsidian-sidebar .vsidian-outline-toolbar button svg {
+#app .vsidian-outline-host .vsidian-outline-toolbar button svg {
   width: 16px;
   height: 16px;
   display: block;
 }
 
-#app .vsidian-sidebar .vsidian-outline-toolbar .vsidian-outline-search {
+#app .vsidian-outline-host .vsidian-outline-toolbar .vsidian-outline-search {
   flex: 1 1 auto;
   min-width: 0;
   height: 22px;
@@ -2572,18 +2574,18 @@ body.vscode-high-contrast #app {
   outline: none;
 }
 
-#app .vsidian-sidebar .vsidian-outline-toolbar .vsidian-outline-search:focus {
+#app .vsidian-outline-host .vsidian-outline-toolbar .vsidian-outline-search:focus {
   border-color: var(--vscode-focusBorder, #4fc1ff);
 }
 
-#app .vsidian-sidebar .vsidian-outline-toolbar .vsidian-outline-search::placeholder {
+#app .vsidian-outline-host .vsidian-outline-toolbar .vsidian-outline-search::placeholder {
   color: var(--vscode-input-placeholderForeground, rgba(128, 128, 128, 0.7));
 }
 
 /* #68 命中片段高亮：mark 只包命中子串（文本层切分，与语义元素正交）。
    背景跟随查找高亮变量（与正文查找命中同族视觉语言）；无变量主题回退
    半透明橙——样式失效时 mark 无背景可被集成 computed 断言捕获 */
-.vsidian-sidebar .vsidian-outline-item mark.vsidian-outline-search-hit {
+.vsidian-outline-host .vsidian-outline-item mark.vsidian-outline-search-hit {
   background: var(--vscode-editor-findMatchHighlightBackground, rgba(234, 146, 25, 0.35));
   color: inherit;
   border-radius: 2px;
@@ -2591,7 +2593,7 @@ body.vscode-high-contrast #app {
 }
 
 /* #68 无匹配占位：有词条零命中的可读反馈（与「无标题」空态同口径弱化） */
-.vsidian-sidebar .vsidian-outline-nomatch {
+.vsidian-outline-host .vsidian-outline-nomatch {
   opacity: 0.7;
   padding: 8px 10px;
   font-size: var(--vsidian-outline-font-size, 12px);
@@ -2606,11 +2608,11 @@ body.vscode-high-contrast #app {
    容器的 ::before 绘制（贯穿珠心，珠面相对定位盖线）；#99 起另有
    ::after 填充条从左端铺到当前档（宽度由 --vsidian-outline-slider-fill
    驱动）。可访问口径：role=group 六按钮组 */
-#app .vsidian-sidebar .vsidian-outline-slider {
+#app .vsidian-outline-host .vsidian-outline-slider {
   display: none;
 }
 
-#app .vsidian-sidebar.vsidian-outline-active .vsidian-outline-slider {
+#app .vsidian-outline-host.vsidian-outline-active .vsidian-outline-slider {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -2624,7 +2626,7 @@ body.vscode-high-contrast #app {
 }
 
 /* 串珠横线：绝对定位贯穿行中心（行高 22px，珠心 11px；#99 加粗 3px 居中） */
-.vsidian-sidebar .vsidian-outline-slider::before {
+.vsidian-outline-host .vsidian-outline-slider::before {
   content: '';
   position: absolute;
   left: 30px;
@@ -2639,7 +2641,7 @@ body.vscode-high-contrast #app {
    圆环，主题侧栏背景透明时绳线穿珠可见——结绳意象），当前珠实心。
    珠面相对定位抬到线之上；珠心距行缘 = padding 24px + 珠半径 6px = 30px，
    与横线/填充条的两端让位对齐 */
-.vsidian-sidebar .vsidian-outline-slider-dot {
+.vsidian-outline-host .vsidian-outline-slider-dot {
   display: block;
   position: relative;
   z-index: 1;
@@ -2656,14 +2658,14 @@ body.vscode-high-contrast #app {
 /* 热区放大（#99 可点性）：透明伪元素外扩 5px 出 22×22 圆形命中区
    （约满 22px 行高）——12px 视觉珠直击目标过小（用户反馈不好点击）；
    absolute 不占布局，space-between 珠距 32px 下互不重叠 */
-.vsidian-sidebar .vsidian-outline-slider-dot::before {
+.vsidian-outline-host .vsidian-outline-slider-dot::before {
   content: '';
   position: absolute;
   inset: -5px;
   border-radius: 50%;
 }
 
-.vsidian-sidebar .vsidian-outline-slider-dot:focus-visible {
+.vsidian-outline-host .vsidian-outline-slider-dot:focus-visible {
   outline: 1px solid var(--vscode-focusBorder, #4fc1ff);
   outline-offset: 2px;
 }
@@ -2671,7 +2673,7 @@ body.vscode-high-contrast #app {
 /* 实心珠（#99 能量条口径）：当前档珠（active）与沿途珠（filled，
    0..当前档）同态实心——"充到哪、珠实到哪"，当前档由最右实心珠表达；
    空闲珠（两类皆无）保持空心。珠面相对定位抬到线之上 */
-.vsidian-sidebar .vsidian-outline-slider-dot:is(.vsidian-outline-slider-active, .vsidian-outline-slider-filled) {
+.vsidian-outline-host .vsidian-outline-slider-dot:is(.vsidian-outline-slider-active, .vsidian-outline-slider-filled) {
   border-color: var(--vscode-button-background, #0e639c);
   background: var(--vscode-button-background, #0e639c);
 }
@@ -2680,7 +2682,7 @@ body.vscode-high-contrast #app {
    填充走 ::after——声明序在后，同层绘制在灰线之上；珠面 z-index 更高，
    交界被珠盖住）。宽度 = 轨道全长 × 填充比例（TS 侧 applyOutlineSliderState
    写入 --vsidian-outline-slider-fill，值 = 档位/最大档；0 档归零） */
-.vsidian-sidebar .vsidian-outline-slider::after {
+.vsidian-outline-host .vsidian-outline-slider::after {
   content: '';
   position: absolute;
   left: 30px;
@@ -2697,7 +2699,7 @@ body.vscode-high-contrast #app {
    加 collapsed 类：箭头旋转 -90° 朝右是两态差异唯一来源。折叠遮蔽的
    条目加 hidden 类：display:none 是唯一显隐开关（DOM 保留——索引与
    outlineItems 同序的不变式不因折叠破坏，高亮回退按可见代表施加） */
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-chevron {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2715,30 +2717,30 @@ body.vscode-high-contrast #app {
   flex: 0 0 auto;
 }
 
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-chevron:hover,
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-chevron:focus-visible {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-chevron:hover,
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-chevron:focus-visible {
   background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.16));
   outline: none;
 }
 
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-chevron svg {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-chevron svg {
   width: 16px;
   height: 16px;
   display: block;
 }
 
 /* 展开态箭头朝下（图标本体）；折叠态由 collapsed 类旋转朝右 */
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-collapsed .vsidian-outline-chevron {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-collapsed .vsidian-outline-chevron {
   transform: rotate(-90deg);
 }
 
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-chevron-spacer {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-chevron-spacer {
   display: inline-block;
   width: 18px;
   height: 22px;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-hidden {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-hidden {
   display: none;
 }
 
@@ -2747,7 +2749,7 @@ body.vscode-high-contrast #app {
    父项宿主的 :hover/:focus-within 规则（无 JS 展开状态——键盘聚焦父项
    时子菜单同样展开，可达性由 CSS 承载）。颜色跟随 VSCode 菜单变量
    （menu-background/selectionBackground 等），无变量主题回退半透明值 */
-.vsidian-sidebar .vsidian-outline-menu {
+.vsidian-outline-host .vsidian-outline-menu {
   position: absolute;
   z-index: 30;
   min-width: 160px;
@@ -2761,11 +2763,11 @@ body.vscode-high-contrast #app {
   color: var(--vscode-menu-foreground, var(--vscode-editor-foreground));
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-host {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-host {
   position: relative; /* 级联子菜单 left:100% 的定位锚 */
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-item {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-item {
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -2783,38 +2785,38 @@ body.vscode-high-contrast #app {
   color: inherit;
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-item:not(:disabled):hover {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-item:not(:disabled):hover {
   background: var(--vscode-menu-selectionBackground, rgba(9, 71, 113, 0.55));
   color: var(--vscode-menu-selectionForeground, inherit);
   outline: none;
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-item:not(:disabled):focus-visible {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-item:not(:disabled):focus-visible {
   background: var(--vscode-menu-selectionBackground, rgba(9, 71, 113, 0.55));
   color: var(--vscode-menu-selectionForeground, inherit);
   outline: none;
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-item:disabled {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-item:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
 /* 破坏性命令（删除）红字：danger 类是唯一差异来源 */
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-danger {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-danger {
   color: var(--vscode-errorForeground, #f48771);
 }
 
 /* 子菜单指示箭头（▸）：随父项文字右侧（margin-left:auto 不适用 block
    布局，用前置空隙） */
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-cue {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-cue {
   margin-left: 1.5em;
   opacity: 0.7;
 }
 
 /* 级联子菜单：默认隐藏，父项宿主 hover/focus-within 展开（显隐唯一开关）。
    left:100% 挂父项右侧；超出侧栏右缘时由菜单容器 max-width 约束行宽 */
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-submenu {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-submenu {
   display: none;
   position: absolute;
   left: 100%;
@@ -2828,22 +2830,22 @@ body.vscode-high-contrast #app {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-host:hover .vsidian-outline-menu-submenu {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-host:hover .vsidian-outline-menu-submenu {
   display: block;
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-host:focus-within .vsidian-outline-menu-submenu {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-host:focus-within .vsidian-outline-menu-submenu {
   display: block;
 }
 
 /* ---- #183 大纲菜单内核迁移增补：父项点击展开兜底（open 类，显隐主通道
    仍是 :hover/:focus-within）与子菜单装配期左翻（大纲面板右置时不再溢出
    屏幕——翻转判定为内核 submenuSide 纯函数，装配期一次加类） */
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-host.vsidian-menu-open .vsidian-outline-menu-submenu {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-host.vsidian-menu-open .vsidian-outline-menu-submenu {
   display: block;
 }
 
-.vsidian-sidebar .vsidian-outline-menu .vsidian-outline-menu-submenu.vsidian-menu-flip {
+.vsidian-outline-host .vsidian-outline-menu .vsidian-outline-menu-submenu.vsidian-menu-flip {
   left: auto;
   right: 100%;
 }
@@ -2907,7 +2909,7 @@ body.vscode-high-contrast #app {
    时会画出宿主 focusBorder（偶发黄圈）；键盘可达性由菜单项按钮的焦点态
    承担，容器自身无交互语义。两类菜单容器同规则 */
 .vsidian-context-menu:focus,
-.vsidian-sidebar .vsidian-outline-menu:focus {
+.vsidian-outline-host .vsidian-outline-menu:focus {
   outline: none;
 }
 
@@ -3263,7 +3265,7 @@ body.vscode-high-contrast .vsidian-context-menu [data-icon='callout'] { --vsidia
 
 /* 重命名行内编辑态：条目内容区被 input 替换（原文可含行内标记）。
    撑满条目剩余宽度、继承条目字号；VSCode 输入框三变量 */
-.vsidian-sidebar .vsidian-outline-item .vsidian-outline-rename-input {
+.vsidian-outline-host .vsidian-outline-item .vsidian-outline-rename-input {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -3291,19 +3293,19 @@ body.vscode-high-contrast .vsidian-context-menu [data-icon='callout'] { --vsidia
    接管为滚动并派发 pointercancel，会话按取消处理（零写回）。此处刻意不加
    touch-action: none——该声明会让整个大纲面板失去触屏滚动，而面板滚动是
    面板的核心可用性；触屏排序当前不支持（限制见人工验证清单） */
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-dragging {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-dragging {
   opacity: 0.45;
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-drop-before {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-drop-before {
   box-shadow: inset 0 2px 0 0 var(--vscode-focusBorder, #4fc1ff);
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-drop-after {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-drop-after {
   box-shadow: inset 0 -2px 0 0 var(--vscode-focusBorder, #4fc1ff);
 }
 
-.vsidian-sidebar .vsidian-outline-item.vsidian-outline-drop-inside {
+.vsidian-outline-host .vsidian-outline-item.vsidian-outline-drop-inside {
   outline: 1px solid var(--vscode-focusBorder, #4fc1ff);
   outline-offset: -1px;
   background: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.14));
@@ -3343,6 +3345,37 @@ body.vscode-high-contrast .vsidian-context-menu [data-icon='callout'] { --vsidia
 
 #app .vsidian-sidebar.vsidian-outline-active .vsidian-sidebar-toolbar button.vsidian-outline-toggle {
   background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.16));
+}
+
+/* ---- 大纲挂到左侧栏（设置 editor.outlineSide = left，默认）----
+   左侧栏头部第三页签（文件 / 源代码管理 / 大纲）选中时，大纲页容器占据
+   左侧栏剩余高度，工具条与滑块行按容器全宽铺满（右侧栏仍按
+   --vsidian-sidebar-width 固定宽）。此时右侧栏只留反链/出链，大纲按钮隐藏。 */
+#app .vsidian-file-sidebar .vsidian-outline-page {
+  position: relative;
+  display: none;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#app .vsidian-file-sidebar.vsidian-show-outline .vsidian-outline-page {
+  display: flex;
+}
+
+#app .vsidian-file-sidebar.vsidian-show-outline > :is(.vsidian-file-section, .vsidian-scm, .vsidian-file-resizer-height) {
+  display: none;
+}
+
+#app .vsidian-file-sidebar.vsidian-outline-active .vsidian-outline-toolbar,
+#app .vsidian-file-sidebar.vsidian-outline-active .vsidian-outline-slider {
+  width: 100%;
+}
+
+#app .vsidian-sidebar.vsidian-outline-external .vsidian-sidebar-toolbar button.vsidian-outline-toggle {
+  display: none;
 }
 
 /* ---- Live Preview 语法装饰（#8：标题之外的覆盖语法）----

@@ -2,7 +2,7 @@ import * as vscode from 'vscode'
 import { randomUUID } from 'node:crypto'
 import { basename, relative, sep } from 'node:path'
 import { t } from '../shared/i18n'
-import type { ChangeStatus, CommitPreviewReply, GitGraph, Group, RepoAction, RepoInfo, ScmRequest, ScmSnapshot } from '../shared/sourceControl'
+import type { ChangeStatus, CommitPreviewReply, GitGraph, Group, RepoAction, RepoInfo, ScmPage, ScmRequest, ScmSnapshot } from '../shared/sourceControl'
 import type { Change, GitApi, GitRef, Repository, WorkspaceFileGit } from './workspaceFileGit'
 import { changed, changeFiles, commitChanges, inside, openChange, openHistory, repoAction, type GitTarget } from './gitActions'
 import { readCommits, readCommitPreview, readDetails, type Cursor, type HistorySource } from './gitHistory'
@@ -44,6 +44,8 @@ function editDraft(mem: RepoMemory, owner: string, request: Extract<ScmRequest, 
 }
 interface Layout {
   active: boolean
+  /** 当前左侧栏页签；旧数据缺省按 active 推导（git / files）。 */
+  page?: ScmPage
   folded: string[]
   pinned?: string
   split?: number
@@ -161,9 +163,15 @@ export class SourceControl {
   }
 
   get active() { return this.layout.active }
-  select(git: boolean) {
-    this.layout.active = git
-    if (!git) this.cancelHistory()
+  get currentPage(): ScmPage {
+    const page = this.layout.page
+    if (page === 'files' || page === 'git' || page === 'outline') return page
+    return this.layout.active ? 'git' : 'files'
+  }
+  select(page: ScmPage) {
+    this.layout.page = page
+    this.layout.active = page === 'git'
+    if (page !== 'git') this.cancelHistory()
     this.persist()
   }
   focus(document: vscode.Uri) {
@@ -198,7 +206,7 @@ export class SourceControl {
     const api = this.api = git.source
     const status = !vscode.workspace.isTrusted ? 'untrusted' : git.loading ? 'loading' : !api ? 'unavailable'
       : git.repositories.length ? 'ready' : 'empty'
-    const view: ScmSnapshot = { status, active, folded, scroll, split, repos: [] }
+    const view: ScmSnapshot = { status, active, page: this.currentPage, folded, scroll, split, repos: [] }
     if (status !== 'ready' || !api) {
       this.current.clear()
       this.cancelHistory()

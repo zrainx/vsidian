@@ -175,7 +175,7 @@ it('first 跳过禁用项；可浏览原因，但点击、按钮和键盘均不�
   const { press, accept, hit } = setup({ initialSelection: 'first', query: () => [disabled, enabled],
     controls: { buttons: [{ label: 'OK', action: { kind: 'accept' } }] } }, ':')
   const row = document.querySelector('[role=option]')!
-  expect(document.querySelector('[aria-selected=true]')?.textContent).toBe('B')
+  expect(document.querySelector('.vsidian-suggestion [aria-selected=true]')?.textContent).toBe('B')
   expect(row.getAttribute('aria-disabled')).toBe('true')
   expect(row.textContent).toContain('Unavailable')
   press('ArrowUp')
@@ -234,7 +234,7 @@ it.each([
   // 1. 高亮禁用项：Enter / Tab 不触发 insert/command，按键落穿回 CM6，面板不误关
   invoke()
   press('ArrowUp')
-  expect(document.querySelector('[aria-selected=true]')?.getAttribute('aria-disabled')).toBe('true')
+  expect(document.querySelector('.vsidian-suggestion [aria-selected=true]')?.getAttribute('aria-disabled')).toBe('true')
   press('Enter')
   press('Tab')
   expect(hit).toHaveBeenCalledTimes(2)
@@ -274,7 +274,7 @@ it.each([
   command.mockClear()
   hit.mockClear()
   invoke()
-  expect(document.querySelector('[aria-selected=true]')?.getAttribute('aria-disabled')).toBeNull()
+  expect(document.querySelector('.vsidian-suggestion [aria-selected=true]')?.getAttribute('aria-disabled')).toBeNull()
   press('Enter')
   expect(hit).not.toHaveBeenCalled()
   if (label === 'insert') expect(apply).toHaveBeenCalledTimes(1)
@@ -292,7 +292,7 @@ it.each([
     initialSelection: 'first', query: () => [disabled], onKey, onAccept: accept,
   }).ok).toBe(true)
   invoke()
-  expect(document.querySelector('[aria-selected=true]')).toBeNull()
+  expect(document.querySelector('.vsidian-suggestion [aria-selected=true]')).toBeNull()
   press('Enter')
   press('Tab')
   expect(hit).toHaveBeenCalledTimes(2)

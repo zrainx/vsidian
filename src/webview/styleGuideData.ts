@@ -2674,7 +2674,7 @@ export const STYLE_GUIDE_ENTRIES: readonly StyleContractEntry[] = [
     "target": ".vsidian-outline-item（+ .vsidian-outline-level-{1..6}）",
     "purpose": "大纲条目（级别类兼作缩进与层级色入口）；条目钉常规字重 400，不继承标题级别加粗；层级色与正文标题同引 --vsidian-heading-color-{1..6}（三侧同源，见 var-heading-color）。",
     "views": [],
-    "dom": "右侧栏大纲面板条目容器。",
+    "dom": "大纲宿主容器（默认左侧栏「大纲」页签，可设为右侧栏面板）内的大纲条目容器。",
     "example": ".vsidian-outline-level-1 {\n  color: var(--vsidian-heading-color-1);\n}",
     "obsidian": {
       "counterpart": "无（Obsidian 大纲为应用级 DOM）",
@@ -2752,9 +2752,9 @@ export const STYLE_GUIDE_ENTRIES: readonly StyleContractEntry[] = [
     "category": "outline",
     "kind": "selector",
     "target": ".vsidian-outline-slider（+ ::before）",
-    "purpose": "折叠滑块行（显隐唯一开关是侧栏容器的 outline-active 类；::before 画贯穿横线；role=group 六按钮组键盘可达）。",
+    "purpose": "折叠滑块行（显隐唯一开关是大纲宿主容器的 outline-active 类；::before 画贯穿横线；role=group 六按钮组键盘可达）。",
     "views": [],
-    "dom": "侧栏顶栏与条目列表之间。",
+    "dom": "大纲宿主容器内：右侧栏时在顶栏与面板区之间；左侧栏时在工具条下方、条目列表上方。",
     "example": ".vsidian-outline-slider::before {\n  background: #888;\n}",
     "obsidian": {
       "counterpart": "无",
@@ -2856,7 +2856,7 @@ export const STYLE_GUIDE_ENTRIES: readonly StyleContractEntry[] = [
     "target": ".vsidian-outline-toolbar",
     "purpose": "大纲工具条行（跳转到末尾、重置、搜索框；显隐唯一开关是 outline-active 类）。",
     "views": [],
-    "dom": "侧栏顶栏与滑块行之间。",
+    "dom": "大纲宿主容器内：右侧栏时在顶栏与滑块行之间；左侧栏时在大纲页顶部。",
     "example": ".vsidian-outline-toolbar {\n  gap: 4px;\n}",
     "obsidian": {
       "counterpart": "无（Quiet Outline 的 function-bar 为插件私有 DOM）",
@@ -2956,10 +2956,10 @@ export const STYLE_GUIDE_ENTRIES: readonly StyleContractEntry[] = [
     "category": "outline",
     "kind": "selector",
     "target": ".vsidian-outline-menu（+ -item / -host / -submenu / -danger / -cue）",
-    "purpose": "右键菜单浮层（挂侧栏内 absolute；菜单项为 button 键盘可达；子菜单显隐唯一开关是父项宿主的 :hover/:focus-within；danger 红字标删除；颜色跟随 --vscode-menu-* 变量族）。#183 迁移到统一菜单内核装配（描述符化，类名不变）；公用态类 vsidian-menu-open（父项点击展开兜底）与 vsidian-menu-flip（子菜单装配期左翻——大纲面板右置时不再溢出屏幕）叠加在既有子菜单类上。",
+    "purpose": "右键菜单浮层（挂大纲宿主容器内 absolute；菜单项为 button 键盘可达；子菜单显隐唯一开关是父项宿主的 :hover/:focus-within；danger 红字标删除；颜色跟随 --vscode-menu-* 变量族）。#183 迁移到统一菜单内核装配（描述符化，类名不变）；公用态类 vsidian-menu-open（父项点击展开兜底）与 vsidian-menu-flip（子菜单装配期左翻——大纲面板右置时不再溢出屏幕）叠加在既有子菜单类上。",
     "views": [],
     "states": "右键唤出。",
-    "dom": "侧栏内浮层。",
+    "dom": "大纲宿主容器内浮层。",
     "example": ".vsidian-outline-menu-danger {\n  color: var(--vscode-errorForeground);\n}",
     "obsidian": {
       "counterpart": "无（VSCode 原生上下文菜单为宿主级）",
@@ -7218,7 +7218,7 @@ export const STYLE_GUIDE_EN_OVERRIDES: Readonly<Record<string, StyleContractEntr
   },
   "outline-item": {
     "purpose": "An outline entry (the level class doubles as the indentation and level-color entry); entries are pinned to regular weight 400 and do not inherit heading-level bolding; the level colors reference the same --vsidian-heading-color-{1..6} as body headings (one source across the three sides, see var-heading-color).",
-    "dom": "The entry container of the outline panel in the right sidebar.",
+    "dom": "The entry container inside the outline host (the left sidebar Outline tab by default; the right sidebar panel when configured).",
     "obsidian": {
       "counterpart": "None (the Obsidian outline is app-level DOM)"
     }
@@ -7246,8 +7246,8 @@ export const STYLE_GUIDE_EN_OVERRIDES: Readonly<Record<string, StyleContractEntr
     }
   },
   "outline-slider": {
-    "purpose": "The collapse slider row (its only show/hide switch is the outline-active class on the sidebar container; ::before draws the through line; the six-button role=group group is keyboard accessible).",
-    "dom": "Between the sidebar top bar and the entry list.",
+    "purpose": "The collapse slider row (its only show/hide switch is the outline-active class on the outline host container; ::before draws the through line; the six-button role=group group is keyboard accessible).",
+    "dom": "Inside the outline host: between the top bar and the panel area in the right sidebar, or below the toolbar and above the entries in the left sidebar.",
     "obsidian": {
       "counterpart": "None"
     }
@@ -7284,7 +7284,7 @@ export const STYLE_GUIDE_EN_OVERRIDES: Readonly<Record<string, StyleContractEntr
   },
   "outline-toolbar": {
     "purpose": "The outline toolbar row (jump to end, reset, search box; the outline-active class is the only show/hide switch).",
-    "dom": "Between the sidebar top bar and the slider row.",
+    "dom": "Inside the outline host: between the top bar and the slider row in the right sidebar, or at the top of the outline page in the left sidebar.",
     "obsidian": {
       "counterpart": "None (the Quiet Outline function bar is plugin-private DOM)"
     }
@@ -7320,9 +7320,9 @@ export const STYLE_GUIDE_EN_OVERRIDES: Readonly<Record<string, StyleContractEntr
     }
   },
   "outline-menu": {
-    "purpose": "The context-menu overlay (absolutely positioned inside the sidebar; menu items are keyboard-accessible buttons; the submenu's only show/hide switch is the parent item host's :hover/:focus-within; danger marks delete in red; colors follow the --vscode-menu-* variable family). Since #183 it is assembled through the unified menu kernel (descriptor-driven, class names unchanged); the shared state classes vsidian-menu-open (the parent-item click fallback that pins the submenu open) and vsidian-menu-flip (the submenu flips left at assembly time when the right edge would clip) layer on top of the existing submenu classes.",
+    "purpose": "The context-menu overlay (absolutely positioned inside the outline host; menu items are keyboard-accessible buttons; the submenu's only show/hide switch is the parent item host's :hover/:focus-within; danger marks delete in red; colors follow the --vscode-menu-* variable family). Since #183 it is assembled through the unified menu kernel (descriptor-driven, class names unchanged); the shared state classes vsidian-menu-open (the parent-item click fallback that pins the submenu open) and vsidian-menu-flip (the submenu flips left at assembly time when the right edge would clip) layer on top of the existing submenu classes.",
     "states": "Summoned by right-click.",
-    "dom": "An overlay inside the sidebar.",
+    "dom": "An overlay inside the outline host.",
     "obsidian": {
       "counterpart": "None (the VSCode native context menu lives at the host level)"
     }

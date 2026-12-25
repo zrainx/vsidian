@@ -763,7 +763,7 @@ export const STYLE_CONTRACT_EN_OVERRIDES: Readonly<Record<string, StyleContractE
   'outline-item': {
     purpose:
       'An outline entry (the level class doubles as the indentation and level-color entry); entries are pinned to regular weight 400 and do not inherit heading-level bolding; the level colors reference the same --vsidian-heading-color-{1..6} as body headings (one source across the three sides, see var-heading-color).',
-    dom: 'The entry container of the outline panel in the right sidebar.',
+    dom: 'The entry container inside the outline host (the left sidebar Outline tab by default; the right sidebar panel when configured).',
     obsidian: { counterpart: 'None (the Obsidian outline is app-level DOM)' },
   },
   'outline-inline-marks': {
@@ -787,8 +787,8 @@ export const STYLE_CONTRACT_EN_OVERRIDES: Readonly<Record<string, StyleContractE
   },
   'outline-slider': {
     purpose:
-      'The collapse slider row (its only show/hide switch is the outline-active class on the sidebar container; ::before draws the through line; the six-button role=group group is keyboard accessible).',
-    dom: 'Between the sidebar top bar and the entry list.',
+      'The collapse slider row (its only show/hide switch is the outline-active class on the outline host container; ::before draws the through line; the six-button role=group group is keyboard accessible).',
+    dom: 'Inside the outline host: between the top bar and the panel area in the right sidebar, or below the toolbar and above the entries in the left sidebar.',
     obsidian: { counterpart: 'None' },
   },
   'outline-slider-dot': {
@@ -820,7 +820,7 @@ export const STYLE_CONTRACT_EN_OVERRIDES: Readonly<Record<string, StyleContractE
   'outline-toolbar': {
     purpose:
       'The outline toolbar row (jump to end, reset, search box; the outline-active class is the only show/hide switch).',
-    dom: 'Between the sidebar top bar and the slider row.',
+    dom: 'Inside the outline host: between the top bar and the slider row in the right sidebar, or at the top of the outline page in the left sidebar.',
     obsidian: { counterpart: 'None (the Quiet Outline function bar is plugin-private DOM)' },
   },
   'outline-toolbar-buttons': {
@@ -850,9 +850,9 @@ export const STYLE_CONTRACT_EN_OVERRIDES: Readonly<Record<string, StyleContractE
   },
   'outline-menu': {
     purpose:
-      "The context-menu overlay (absolutely positioned inside the sidebar; menu items are keyboard-accessible buttons; the submenu's only show/hide switch is the parent item host's :hover/:focus-within; danger marks delete in red; colors follow the --vscode-menu-* variable family). Since #183 it is assembled through the unified menu kernel (descriptor-driven, class names unchanged); the shared state classes vsidian-menu-open (the parent-item click fallback that pins the submenu open) and vsidian-menu-flip (the submenu flips left at assembly time when the right edge would clip) layer on top of the existing submenu classes.",
+      "The context-menu overlay (absolutely positioned inside the outline host; menu items are keyboard-accessible buttons; the submenu's only show/hide switch is the parent item host's :hover/:focus-within; danger marks delete in red; colors follow the --vscode-menu-* variable family). Since #183 it is assembled through the unified menu kernel (descriptor-driven, class names unchanged); the shared state classes vsidian-menu-open (the parent-item click fallback that pins the submenu open) and vsidian-menu-flip (the submenu flips left at assembly time when the right edge would clip) layer on top of the existing submenu classes.",
     states: 'Summoned by right-click.',
-    dom: 'An overlay inside the sidebar.',
+    dom: 'An overlay inside the outline host.',
     obsidian: { counterpart: 'None (the VSCode native context menu lives at the host level)' },
   },
   'outline-rename-input': {

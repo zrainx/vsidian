@@ -361,48 +361,48 @@
 }
 
 /* 大纲一级条目 */
-#app .vsidian-sidebar .vsidian-outline-item.vsidian-outline-level-1 {
+#app .vsidian-outline-host .vsidian-outline-item.vsidian-outline-level-1 {
   --vsidian-chrome-probe: rgb(220, 0, 1);
 }
 
 /* 大纲层级对齐引导线 */
-#app .vsidian-sidebar .vsidian-outline-item .vsidian-outline-guide {
+#app .vsidian-outline-host .vsidian-outline-item .vsidian-outline-guide {
   --vsidian-chrome-probe: rgb(229, 0, 1);
 }
 
 /* 大纲行内标记透传（粗体） */
-#app .vsidian-sidebar .vsidian-outline-strong {
+#app .vsidian-outline-host .vsidian-outline-strong {
   --vsidian-chrome-probe: rgb(221, 0, 1);
 }
 
 /* 大纲折叠滑块行 */
-#app .vsidian-sidebar .vsidian-outline-slider {
+#app .vsidian-outline-host .vsidian-outline-slider {
   --vsidian-chrome-probe: rgb(222, 0, 1);
 }
 
 /* 大纲滑块圆点 */
-#app .vsidian-sidebar .vsidian-outline-slider-dot {
+#app .vsidian-outline-host .vsidian-outline-slider-dot {
   --vsidian-chrome-probe: rgb(223, 0, 1);
 }
 
 /* 大纲折叠箭头（有子项条目） */
-#app .vsidian-sidebar .vsidian-outline-chevron {
+#app .vsidian-outline-host .vsidian-outline-chevron {
   --vsidian-chrome-probe: rgb(224, 0, 1);
 }
 
 /* 大纲工具条行 */
-#app .vsidian-sidebar .vsidian-outline-toolbar {
+#app .vsidian-outline-host .vsidian-outline-toolbar {
   --vsidian-chrome-probe: rgb(225, 0, 1);
 }
 
 /* 大纲工具条重置按钮 */
-#app .vsidian-sidebar .vsidian-outline-toolbar .vsidian-outline-reset {
+#app .vsidian-outline-host .vsidian-outline-toolbar .vsidian-outline-reset {
   --vsidian-chrome-probe: rgb(226, 0, 1);
 }
 
 /* 大纲搜索输入框（含工具条路径——与 main.css 的 outline:none 同特异性，
    后加载的探针规则按级联胜出） */
-#app .vsidian-sidebar .vsidian-outline-toolbar .vsidian-outline-search {
+#app .vsidian-outline-host .vsidian-outline-toolbar .vsidian-outline-search {
   --vsidian-chrome-probe: rgb(227, 0, 1);
 }
 

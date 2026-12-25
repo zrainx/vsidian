@@ -8,6 +8,8 @@ import '../../src/webview/main.css'
 
 const controller = new WebviewSyncController({ postMessage() {}, getState() { return undefined }, setState() {} })
 controller.mount(document.getElementById('app')!, [keymap.of(defaultKeymap)])
+// 大纲位置：本夹具钉住右侧栏面板形态（默认位置为左侧栏大纲页签）
+controller.handleHostMessage({ kind: 'settings.snapshot', values: { 'editor.outlineSide': 'right' } })
 Object.assign(window, {
   initOutline(text: string) {
     controller.handleHostMessage({

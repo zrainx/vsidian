@@ -180,7 +180,7 @@ try {
     await assertDisplayLabels(page, zhCn)
     assert.deepEqual(await displayCards.evaluateAll((cards) => cards.map((card) =>
       [...card.querySelectorAll('[data-setting-key]')].map((control) => control.dataset.settingKey))), [
-      ['editor.readableLineWidth', 'editor.minimapLive', 'editor.minimapReading', 'editor.minimapWidth'],
+      ['editor.readableLineWidth', 'editor.outlineSide', 'editor.minimapLive', 'editor.minimapReading', 'editor.minimapWidth'],
       ['editor.lineNumbers', 'editor.gitGutter', 'editor.htmlFadedSource'],
       ['editor.readingBreaks', 'editor.readingTableLayout', 'editor.readingTableStickyHeader'],
     ], '三张卡片各自收纳对应设置，Git 开关紧随行号')

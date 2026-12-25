@@ -156,6 +156,16 @@ export const GIT_GUTTER_KEY = 'editor.gitGutter'
 export const GIT_GUTTER_DEFAULT = false
 
 /**
+ * 大纲位置：默认作为左侧栏的第三个页签（与「文件」「源代码管理」并列），
+ * 可切回右侧栏面板。键与消费方常量成对导出，webview 读取设置快照并据此
+ * 挂载大纲区域；缺键回默认左侧。
+ */
+export const OUTLINE_SIDE_KEY = 'editor.outlineSide'
+export const OUTLINE_SIDE_DEFAULT = 'left'
+export const OUTLINE_SIDE_MODES = ['left', 'right'] as const
+export type OutlineSide = (typeof OUTLINE_SIDE_MODES)[number]
+
+/**
  * #296「块内表格渲染」：引用块/列表等容器内的表格是否网格化渲染
  * （仅 live 实时预览；#296 七轮用户决策——reading 不受此设置影响，
  * 始终按 markdown-it 原生渲染表格）。关闭后 live 容器内表格按源码
@@ -943,6 +953,18 @@ export const PRODUCTION_SETTING_DEFINITIONS: readonly SettingDefinition[] = [
     descriptionKey: 'setting.readableLineWidth.description',
     zeroLabelKey: 'setting.readableLineWidthFill',
     unit: 'px',
+  },
+  {
+    key: OUTLINE_SIDE_KEY,
+    type: 'string',
+    default: OUTLINE_SIDE_DEFAULT,
+    enum: OUTLINE_SIDE_MODES,
+    titleKey: 'setting.outlineSide.title',
+    descriptionKey: 'setting.outlineSide.description',
+    optionLabelKeys: {
+      left: 'setting.outlineSide.left',
+      right: 'setting.outlineSide.right',
+    },
   },
   {
     key: MINIMAP_LIVE_ENABLED_KEY,
