@@ -577,6 +577,22 @@ test('unzip -l 解析：只提取"长度 日期 时间 路径"形态的文件行
   assert.equal(entries[1].name, 'extension/readme.md')
 })
 
+test('unzip -l 解析：兼容 macOS 自带 unzip 的 MM-DD-YYYY 日期列', () => {
+  const listing = [
+    'Archive:  vsidian-0.1.0.vsix',
+    '  Length      Date    Time    Name',
+    '---------  ---------- -----   ----',
+    '     2477  09-25-2026 15:20   extension.vsixmanifest',
+    '    10688  09-25-2026 15:20   extension/readme.md',
+    '---------  ---------- -----   ----',
+    '                    2 files',
+  ].join('\n')
+  const entries = parseUnzipListing(listing)
+  assert.equal(entries.length, 2)
+  assert.deepEqual(entries[0], { size: 2477, name: 'extension.vsixmanifest' })
+  assert.equal(entries[1].name, 'extension/readme.md')
+})
+
 test('VSIX 检查：完整合法集合通过且零警告（#60 后单文件警告线 3MB，main.js 829KB 与 mermaid.js 2.62MB 均在线内）', () => {
   const result = inspectVsixEntries(makeEntries(), { iconPath: 'media/vsidian-icon-256.png' })
   assert.equal(result.ok, true)

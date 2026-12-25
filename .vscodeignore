@@ -62,6 +62,7 @@ logs/**
 .zcode/**
 .zcodeignore
 .codex-remote-attachments/**
+.claude/**
 **/*.log
 
 # 原图仅存仓库溯源（1254×1254），VSIX 用 media/vsidian-icon-256.png

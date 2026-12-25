@@ -201,7 +201,8 @@ function isPdfjsAssetException(lowerName) {
 export function parseUnzipListing(text) {
   const entries = []
   for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\s*(\d+)\s+\d{4}-\d{2}-\d{2} \d{2}:\d{2}\s+(.+)$/)
+    // Linux / Git Bash 输出 YYYY-MM-DD，macOS 自带 Apple unzip 输出 MM-DD-YYYY。
+    const m = line.match(/^\s*(\d+)\s+(?:\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4}) \d{2}:\d{2}\s+(.+)$/)
     if (m) entries.push({ size: Number(m[1]), name: m[2].trim() })
   }
   return entries
